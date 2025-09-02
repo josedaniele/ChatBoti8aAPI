@@ -52,3 +52,12 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+.vs/
+
+*.user
+
+ChatBotBahiaAPI.http
+
+Data/*
+!Data/.gitkeep
