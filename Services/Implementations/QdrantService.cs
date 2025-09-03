@@ -12,7 +12,6 @@ public class QdrantService: IQdrantService
         _client = new QdrantClient(new Uri(url));
     }
 
-    // Crear la colección si no existe
     public async Task CreateCollectionAsync(int vectorSize)
     {
         try
@@ -25,7 +24,6 @@ public class QdrantService: IQdrantService
         }
         catch (Exception ex)
         {
-            // Manejar excepciones, como si la colección ya existe
             Console.WriteLine($"Error al crear la colección: {ex.Message}");
         }
     }

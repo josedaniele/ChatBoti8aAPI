@@ -18,7 +18,6 @@ public class EmbeddingService : IEmbeddingService
         }
         catch (Exception ex)
         {
-            // Si hay error de cuota o cualquier otro, simulamos embeddings
             Console.WriteLine($"⚠️ No se pudo generar embedding real ({ex.Message}). Usando simulación.");
 
             // Simulación: vector aleatorio de tamaño 1536 (igual que text-embedding-3-small)
@@ -39,10 +38,6 @@ public class EmbeddingService : IEmbeddingService
 
         return embeddings.ToList();
     }
-
-    /// <summary>
-    /// Divide el texto en chunks de tamaño especificado
-    /// </summary>
     private IEnumerable<string> SplitText(string text, int chunkSize)
     {
         for (int i = 0; i < text.Length; i += chunkSize)
