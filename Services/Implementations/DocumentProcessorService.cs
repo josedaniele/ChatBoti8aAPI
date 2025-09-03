@@ -45,19 +45,16 @@ namespace ChatBotBahiaAPI.Services.Implemantions
             var extension = Path.GetExtension(filePath).ToLower();
             Console.WriteLine($"File extension: {extension}");
 
-            // Si es PDF, intentar extraer texto normalmente
             if (extension == ".pdf")
             {
                 var text = ExtractTextFromPdf(filePath);
                 if (!string.IsNullOrWhiteSpace(text))
                     return text;
 
-                // Si no hay texto en el PDF, avisar que OCR no se aplicará
                 Console.WriteLine("No text found in PDF, OCR skipped for PDFs.");
                 return null;
             }
 
-            // Si es imagen, usar OCR
             if (extension == ".jpg" || extension == ".jpeg" || extension == ".png" || extension == ".tiff" || extension == ".bmp")
             {
                 Console.WriteLine("Processing image with OCR...");
