@@ -1,42 +1,54 @@
-//using ChatBotBahiaAPI.Services.Implemantions;
-//using ChatBotBahiaAPI.Services.Interfaces;
 using ChatBotBahiaAPI;
+using ChatBotBahiaAPI.Services.Implemantions;
+using ChatBotBahiaAPI.Services.Interfaces;
+using OpenAI.Chat;
+using OpenAI.Embeddings;
 
-class Program
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddSingleton<ChatClient>(serviceProvider =>
 {
-    static void Main()
-    {
-        // Llamamos al test de extracción de PDFs
-        TestDocumentExtraction.RunTest();
+    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+    var model = "gpt-4o";
+    return new ChatClient(model, apiKey);
+});
+builder.Services.AddSingleton<EmbeddingClient>(sp =>
+{
+    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+    return new EmbeddingClient("text-embedding-3-small", apiKey);
+});
+builder.Services.AddSingleton<IAIService, AIService>();
+builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
+builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
+builder.Services.AddSingleton<IQdrantService, QdrantService>();
 
-        // Aquí podés continuar con tu flujo normal del chatbot u otros servicios
-        Console.WriteLine("Flujo principal sigue funcionando...");
-    }
+// Registrar el test también
+builder.Services.AddTransient<TestDocumentExtraction>();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
-//var builder = WebApplication.CreateBuilder(args);
 
-//// Add services to the container.
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
 
-//builder.Services.AddControllers();
-//builder.Services.AddEndpointsApiExplorer();
-//builder.Services.AddSwaggerGen();
+// Ejecutar el test antes de arrancar el servidor
+using (var scope = app.Services.CreateScope())
+{
+    var tester = scope.ServiceProvider.GetRequiredService<TestDocumentExtraction>();
+    await tester.RunTestAsync();
+    Console.WriteLine("Flujo principal sigue funcionando...");
+}
 
-//builder.Services.AddSingleton<IAIService, AIService>();
-//builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
-
-//var app = builder.Build();
-
-//// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.UseSwagger();
-//    app.UseSwaggerUI();
-//}
-
-//app.UseHttpsRedirection();
-
-//app.UseAuthorization();
-
-//app.MapControllers();
-
-//app.Run();
+app.Run();
