@@ -16,11 +16,16 @@ public class QdrantService: IQdrantService
     {
         try
         {
-            await _client.CreateCollectionAsync(_collectionName, new VectorParams
-            {
-                Size = (ulong)vectorSize,
-                Distance = Distance.Cosine
-            });
+        var collections = await _client.ListCollectionsAsync();
+        if (collections.Contains(_collectionName))
+        {
+            return;
+        }
+        await _client.CreateCollectionAsync(_collectionName, new VectorParams
+        {
+            Size = (ulong)vectorSize,
+            Distance = Distance.Cosine
+        });
         }
         catch (Exception ex)
         {
@@ -28,7 +33,6 @@ public class QdrantService: IQdrantService
         }
     }
 
-    // Insertar embedding con metadata
     public async Task InsertEmbeddingAsync(string id, float[] vector, Dictionary<string, object> metadata)
     {
         var point = new PointStruct
