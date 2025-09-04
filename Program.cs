@@ -1,6 +1,8 @@
+using Azure;
 using ChatBotBahiaAPI;
 using ChatBotBahiaAPI.Services.Implemantions;
 using ChatBotBahiaAPI.Services.Interfaces;
+using OpenAI;
 using OpenAI.Chat;
 using OpenAI.Embeddings;
 
@@ -11,24 +13,44 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<ChatClient>(serviceProvider =>
+// Configure OpenAI Client for Azure OpenAI
+var azureEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
+var azureApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_KEY");
+var embeddingDeployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_EMBEDDING_DEPLOYMENT");
+var gptDeployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_GPT_DEPLOYMENT");
+
+if (string.IsNullOrEmpty(azureEndpoint))
+    throw new Exception("No se encontró la variable de entorno AZURE_OPENAI_ENDPOINT");
+
+var openAIOptions = new OpenAIClientOptions()
 {
-    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-    var model = "gpt-4o";
-    return new ChatClient(model, apiKey);
-});
+    Endpoint = new Uri(azureEndpoint)
+};
+var credential = new AzureKeyCredential(azureApiKey);
+
 builder.Services.AddSingleton<EmbeddingClient>(sp =>
 {
-    var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-    return new EmbeddingClient("text-embedding-3-small", apiKey);
+    return new EmbeddingClient(
+        model: embeddingDeployment,
+        credential: credential,
+        options: openAIOptions
+    );
 });
-builder.Services.AddSingleton<IAIService, AIService>();
+builder.Services.AddSingleton<ChatClient>(sp =>
+{
+    return new ChatClient(
+        model: gptDeployment,
+        credential: credential,
+        options: openAIOptions
+    );
+});
+
+builder.Services.AddTransient<TestDocumentExtraction>();
 builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
 builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 builder.Services.AddSingleton<IQdrantService, QdrantService>();
-
-// Registrar el test también
-builder.Services.AddTransient<TestDocumentExtraction>();
+builder.Services.AddSingleton<IAIService, AIService>();
+builder.Services.AddSingleton<IQueryService, QueryService>();
 
 var app = builder.Build();
 
@@ -42,13 +64,4 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-
-// Ejecutar el test antes de arrancar el servidor
-using (var scope = app.Services.CreateScope())
-{
-    var tester = scope.ServiceProvider.GetRequiredService<TestDocumentExtraction>();
-    await tester.RunTestAsync();
-    Console.WriteLine("Flujo principal sigue funcionando...");
-}
-
 app.Run();
