@@ -1,5 +1,5 @@
-﻿using ChatBotBahiaAPI.Models;
-using ChatBotBahiaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Models;
+using ChatBotAcaciaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 [Route("api/[controller]")]

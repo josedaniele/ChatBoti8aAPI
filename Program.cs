@@ -1,7 +1,7 @@
 using Azure;
-using ChatBotBahiaAPI;
-using ChatBotBahiaAPI.Services.Implemantions;
-using ChatBotBahiaAPI.Services.Interfaces;
+using ChatBotAcaciaAPI;
+using ChatBotAcaciaAPI.Services.Implemantions;
+using ChatBotAcaciaAPI.Services.Interfaces;
 using OpenAI;
 using OpenAI.Chat;
 using OpenAI.Embeddings;

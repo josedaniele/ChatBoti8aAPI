@@ -1,4 +1,4 @@
-﻿using ChatBotBahiaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Services.Interfaces;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
 

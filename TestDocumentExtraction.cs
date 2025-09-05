@@ -1,6 +1,6 @@
-﻿using ChatBotBahiaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Services.Interfaces;
 
-namespace ChatBotBahiaAPI
+namespace ChatBotAcaciaAPI
 {
     public class TestDocumentExtraction
     {

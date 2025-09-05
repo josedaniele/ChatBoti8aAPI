@@ -1,6 +1,6 @@
 ﻿using Qdrant.Client.Grpc;
 
-namespace ChatBotBahiaAPI.Services.Interfaces
+namespace ChatBotAcaciaAPI.Services.Interfaces
 {
     public interface IQdrantService
     {

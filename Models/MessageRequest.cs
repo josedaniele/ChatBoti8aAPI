@@ -1,4 +1,4 @@
-﻿namespace ChatBotBahiaAPI.Models
+﻿namespace ChatBotAcaciaAPI.Models
 {
     public class MessageRequest
     {

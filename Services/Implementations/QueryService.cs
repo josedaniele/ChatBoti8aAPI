@@ -1,5 +1,5 @@
-﻿using ChatBotBahiaAPI.Services.Implemantions;
-using ChatBotBahiaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Services.Implemantions;
+using ChatBotAcaciaAPI.Services.Interfaces;
 
 public class QueryService : IQueryService
 {

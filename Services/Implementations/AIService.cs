@@ -1,10 +1,10 @@
-﻿using ChatBotBahiaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Services.Interfaces;
 using OpenAI.Chat;
 
 
 
 
-namespace ChatBotBahiaAPI.Services.Implemantions
+namespace ChatBotAcaciaAPI.Services.Implemantions
 {
     public class AIService : IAIService
     {

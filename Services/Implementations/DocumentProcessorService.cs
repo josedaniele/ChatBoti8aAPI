@@ -1,9 +1,9 @@
 ﻿using UglyToad.PdfPig;
 using Tesseract;
-using ChatBotBahiaAPI.Services.Interfaces;
+using ChatBotAcaciaAPI.Services.Interfaces;
 
 
-namespace ChatBotBahiaAPI.Services.Implemantions
+namespace ChatBotAcaciaAPI.Services.Implemantions
 {
     public class DocumentProcessorService : IDocumentProcessorService
     {
