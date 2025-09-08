@@ -30,7 +30,7 @@ public class EmbeddingService : IEmbeddingService
 
     public async Task<List<float[]>> GenerateEmbeddingsForChunksAsync(string text, int chunkSize = 1000)
     {
-        var chunks = SplitText(text, chunkSize);
+        var chunks = SplitTextBySentences(text, chunkSize);
 
         // Ejecuta todos los embeddings en paralelo
         var tasks = chunks.Select(chunk => GenerateEmbeddingAsync(chunk));
@@ -38,9 +38,31 @@ public class EmbeddingService : IEmbeddingService
 
         return embeddings.ToList();
     }
-    private IEnumerable<string> SplitText(string text, int chunkSize)
+    private IEnumerable<string> SplitTextBySentences(string text, int chunkSize)
     {
-        for (int i = 0; i < text.Length; i += chunkSize)
-            yield return text.Substring(i, Math.Min(chunkSize, text.Length - i));
+        var sentences = text.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        var currentChunk = new List<string>();
+        int currentLength = 0;
+        foreach (var sentence in sentences)
+        {
+            var trimmed = sentence.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed))
+                continue;
+
+            // +1 para el punto que sacamos
+            if (currentLength + trimmed.Length + 1 > chunkSize && currentChunk.Count > 0)
+            {
+                yield return string.Join(". ", currentChunk) + ".";
+                currentChunk.Clear();
+                currentLength = 0;
+            }
+
+            currentChunk.Add(trimmed);
+            currentLength += trimmed.Length + 1;
+        }
+
+        if (currentChunk.Count > 0)
+            yield return string.Join(". ", currentChunk) + ".";
+
     }
 }
