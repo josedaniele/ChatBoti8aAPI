@@ -31,7 +31,7 @@ public class QueryService : IQueryService
                     : string.Empty
             ));
 
-        var prompt = $"Contexto:\n{context}\n\nPregunta: {question}";
+        var prompt = $"Contexto:\n{context}\n\n En base al contexto responde la siguiente pregunta: {question}";
         var response = await _aiService.GetResponseAsync(prompt);
 
         return response;
