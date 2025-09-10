@@ -17,15 +17,15 @@ public class WhatsAppController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> ReceiveMessage([FromBody] MessageRequest request)
     {
-        var response = await _queryService.AnswerUserQueryAsync(request.Message);
+        var response = await _queryService.AnswerUserQueryAsync("local",request.Message);
         return Ok(new { reply = response });
     }
     [HttpPost("twilio")]
-    public async Task<IActionResult> ReceiveFromWhatsApp([FromForm] string From, [FromForm] string Body)
+    public async Task<IActionResult> ReceiveFromWhatsApp([FromForm] string AccountSid, [FromForm] string Body)
     {
-        Console.WriteLine($"Mensaje desde WhatsApp {From}: {Body}");
+        Console.WriteLine($"Mensaje desde WhatsApp {AccountSid}: {Body}");
 
-        var response = await _queryService.AnswerUserQueryAsync(Body);
+        var response = await _queryService.AnswerUserQueryAsync(AccountSid, Body);
 
         var twiml = new MessagingResponse();
         twiml.Message(response);

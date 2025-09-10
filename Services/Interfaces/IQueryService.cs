@@ -2,6 +2,6 @@
 {
     public interface IQueryService
     {
-        Task<string> AnswerUserQueryAsync(string question);
+        Task<string> AnswerUserQueryAsync(string AccountSid, string question);
     }
 }

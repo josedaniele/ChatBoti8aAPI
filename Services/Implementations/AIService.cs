@@ -1,5 +1,6 @@
 ﻿using ChatBotAcaciaAPI.Services.Interfaces;
 using OpenAI.Chat;
+using System.Collections.Concurrent;
 
 
 
@@ -9,25 +10,27 @@ namespace ChatBotAcaciaAPI.Services.Implementations
     public class AIService : IAIService
     {
         private readonly ChatClient _chatClient;
-        private readonly List<ChatMessage> _conversationHistory = new();
-        private readonly int _maxHistoryMessages = 10;
+        private readonly int _maxHistoryMessages = 5;
+        private readonly ConcurrentDictionary<string, List<ChatMessage>> _userHistories = new();
 
         public AIService(ChatClient chatClient)
         {
             _chatClient = chatClient;
         }
 
-        public async Task<string> GetResponseAsync(string userMessage)
-        {   
-            _conversationHistory.Add(new UserChatMessage(userMessage));
-            if (_conversationHistory.Count > _maxHistoryMessages)
-                _conversationHistory.RemoveAt(0);
+        public async Task<string> GetResponseAsync(string AccountSid, string userMessage)
+        {
+            var history = _userHistories.GetOrAdd(AccountSid, _ => new List<ChatMessage>());
+            
+            history.Add(new UserChatMessage(userMessage));
+            
+            if (history.Count > _maxHistoryMessages)
+                history.RemoveAt(0);
 
-            ChatCompletion completion = await _chatClient.CompleteChatAsync(_conversationHistory.ToArray());
+            ChatCompletion completion = await _chatClient.CompleteChatAsync(history.ToArray());
             var botMessage = completion.Content.FirstOrDefault()?.Text ?? "No response"; ;
 
-            if (botMessage != null)
-                _conversationHistory.Add(new AssistantChatMessage(botMessage));
+            history.Add(new AssistantChatMessage(botMessage));
 
             return botMessage;
 

@@ -16,7 +16,7 @@ public class QueryService : IQueryService
         _aiService = aiService;
     }
 
-    public async Task<string> AnswerUserQueryAsync(string question)
+    public async Task<string> AnswerUserQueryAsync(string AccountSid, string question)
     {
         var questionEmbedding = await _embeddingService.GenerateEmbeddingAsync(question);
 
@@ -32,9 +32,9 @@ public class QueryService : IQueryService
 
         var prompt = $"Se muestran las secciones relevantes del documento:\n\n{context}\n\n" +
              $"La conversación previa con el usuario debe ser tenida en cuenta para esta respuesta.\n" +
-             $"Responde la siguiente pregunta basándote únicamente en el contexto anterior, sin inventar información:\n{question}";
+             $"Si el usuario pide informacion o pregunta algo respondele sin inventar información. Usuario:\n{question}";
 
-        var response = await _aiService.GetResponseAsync(prompt);
+        var response = await _aiService.GetResponseAsync(AccountSid , prompt);
 
         return response;
     }
