@@ -1,6 +1,6 @@
 using Azure;
 using ChatBotAcaciaAPI;
-using ChatBotAcaciaAPI.Services.Implemantions;
+using ChatBotAcaciaAPI.Services.Implementations;
 using ChatBotAcaciaAPI.Services.Interfaces;
 using OpenAI;
 using OpenAI.Chat;
@@ -45,12 +45,13 @@ builder.Services.AddSingleton<ChatClient>(sp =>
     );
 });
 
-builder.Services.AddTransient<TestDocumentExtraction>();
 builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
 builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 builder.Services.AddSingleton<IQdrantService, QdrantService>();
 builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IQueryService, QueryService>();
+builder.Services.AddSingleton<IFileStorageService, FileStorageService>();
+
 
 var app = builder.Build();
 
@@ -61,7 +62,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
