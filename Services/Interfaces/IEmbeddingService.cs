@@ -3,6 +3,7 @@
     public interface IEmbeddingService
     {
         Task<float[]> GenerateEmbeddingAsync(string text);
-        Task<List<float[]>> GenerateEmbeddingsForChunksAsync(string text, int chunkSize = 1000);
+        Task<(List<float[]> Embeddings, List<string> Chunks)> GenerateEmbeddingsForChunksAsync(string text, int chunkSize = 500);
+
     }
 }

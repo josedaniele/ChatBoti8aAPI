@@ -18,26 +18,22 @@ public class EmbeddingService : IEmbeddingService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"⚠️ No se pudo generar embedding real ({ex.Message}). Usando simulación.");
-
-            // Simulación: vector aleatorio de tamaño 1536 (igual que text-embedding-3-small)
-            var random = new Random();
-            return Enumerable.Range(0, 1536)
-                             .Select(_ => (float)random.NextDouble())
-                             .ToArray();
+           Console.WriteLine($"⚠️ No se pudo generar el embedding ({ex.Message}).");
+           return Array.Empty<float>();
         }
     }
 
-    public async Task<List<float[]>> GenerateEmbeddingsForChunksAsync(string text, int chunkSize = 1000)
+    public async Task<(List<float[]> Embeddings, List<string> Chunks)> GenerateEmbeddingsForChunksAsync(string text, int chunkSize = 500 )
     {
-        var chunks = SplitTextBySentences(text, chunkSize);
+        var chunks = SplitTextBySentences(text, chunkSize).ToList();
 
         // Ejecuta todos los embeddings en paralelo
         var tasks = chunks.Select(chunk => GenerateEmbeddingAsync(chunk));
         var embeddings = await Task.WhenAll(tasks);
 
-        return embeddings.ToList();
+        return (embeddings.ToList(), chunks);
     }
+
     private IEnumerable<string> SplitTextBySentences(string text, int chunkSize)
     {
         var sentences = text.Split('.', StringSplitOptions.RemoveEmptyEntries);

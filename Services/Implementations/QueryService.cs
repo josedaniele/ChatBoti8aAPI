@@ -1,5 +1,4 @@
-﻿using ChatBotAcaciaAPI.Services.Implemantions;
-using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Services.Interfaces;
 
 public class QueryService : IQueryService
 {
@@ -24,14 +23,17 @@ public class QueryService : IQueryService
         var similarPoints = await _qdrantService.SearchAsync(questionEmbedding, topK: 5);
 
         // 3. Recuperar el contenido relevante de los PDFs (asumiendo que está en el payload)
-        var context = string.Join("\n", similarPoints
-            .Select(p =>
-                p.Payload.TryGetValue("textSnippet", out var value) && value.StringValue is not null
-                    ? value.StringValue
-                    : string.Empty
-            ));
+        var context = string.Join("\n\n", similarPoints.Select(p =>
+        {
+            var sectionTitle = p.Payload.TryGetValue("section", out var t) ? t.StringValue : "General";
+            var snippet = p.Payload.TryGetValue("textSnippet", out var s) ? s.StringValue : string.Empty;
+            return $"Sección: {sectionTitle}\n{snippet}";
+        }));
 
-        var prompt = $"Contexto:\n{context}\n\n En base al contexto responde la siguiente pregunta: {question}";
+        var prompt = $"Se muestran las secciones relevantes del documento:\n\n{context}\n\n" +
+             $"La conversación previa con el usuario debe ser tenida en cuenta para esta respuesta.\n" +
+             $"Responde la siguiente pregunta basándote únicamente en el contexto anterior, sin inventar información:\n{question}";
+
         var response = await _aiService.GetResponseAsync(prompt);
 
         return response;
