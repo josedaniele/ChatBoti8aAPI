@@ -1,9 +1,10 @@
-﻿using UglyToad.PdfPig;
+﻿using ChatBotAcaciaAPI.Services.Interfaces;
+using System.Text;
 using Tesseract;
-using ChatBotAcaciaAPI.Services.Interfaces;
+using UglyToad.PdfPig;
 
 
-namespace ChatBotAcaciaAPI.Services.Implemantions
+namespace ChatBotAcaciaAPI.Services.Implementations
 {
     public class DocumentProcessorService : IDocumentProcessorService
     {
@@ -63,6 +64,64 @@ namespace ChatBotAcaciaAPI.Services.Implemantions
 
             throw new NotSupportedException($"File type '{extension}' is not supported for OCR.");
         }
+        public Dictionary<string, string> GetDocumentSections(string filePath)
+        {
+            var sections = new Dictionary<string, string>();
+
+            if (Path.GetExtension(filePath).ToLower() != ".pdf")
+            {
+                sections["General"] = GetDocumentText(filePath);
+                return sections;
+            }
+
+            string currentSection = "General";
+            var sb = new StringBuilder();
+            var titleBuffer = new List<string>();
+
+            using (var pdf = PdfDocument.Open(filePath))
+            {
+                foreach (var page in pdf.GetPages())
+                {
+                    foreach (var word in page.GetWords())
+                    {
+
+                        bool isBold = word.FontName.ToLower().Contains("bold");
+                        //|| word.Letters > 12;
+
+                        if (isBold)
+                        {
+                            // Acumulo palabra en negrita como parte del título
+                            titleBuffer.Add(word.Text.Trim());
+                        }
+                        else
+                        {
+                            // Si había título acumulado, lo cierro y creo nueva sección
+                            if (titleBuffer.Count > 0)
+                            {
+                                if (sb.Length > 0)
+                                {
+                                    sections[currentSection] = sb.ToString();
+                                    sb.Clear();
+                                }
+
+                                currentSection = string.Join(" ", titleBuffer);
+                                titleBuffer.Clear();
+                            }
+
+                            sb.Append(word.Text).Append(" ");
+                        }
+                    }
+                }
+            }
+
+            if (sb.Length > 0)
+                sections[currentSection] = sb.ToString();
+
+            return sections;
+        }
+
+
+
 
     }
 

@@ -2,6 +2,6 @@
 {
     public interface IDocumentProcessorService
     {
-        string GetDocumentText(string filePath);
+        Dictionary<string, string> GetDocumentSections(string filePath);
     }
 }
