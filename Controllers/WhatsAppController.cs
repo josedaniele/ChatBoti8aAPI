@@ -15,7 +15,7 @@ public class WhatsAppController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> ReceiveMessage([FromBody] MessageRequest request)
+    public async Task<IActionResult> ReceiveMessage([FromBody] MessageRequestDto request)
     {
         var response = await _queryService.AnswerUserQueryAsync("local",request.Message);
         return Ok(new { reply = response });

@@ -1,6 +1,6 @@
 ﻿namespace ChatBotAcaciaAPI.Models
 {
-    public class MessageRequest
+    public class MessageRequestDto
     {
         public string Message { get; set; }
     }

@@ -1,4 +1,5 @@
 ﻿
+using ChatBotAcaciaAPI.Models;
 using ChatBotAcaciaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,14 +18,14 @@ namespace ChatBotAcaciaAPI.Controllers
 
         [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost()]
-        public async Task<IActionResult> UploadFiles([FromForm] List<IFormFile> files)
+        public async Task<IActionResult> UploadFiles([FromForm] FileUploadDto model)
         {
-            if (files == null)
-                return BadRequest("No files uploaded.");
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
             try
             {
-                await _fileStorageService.ProcessFilesAsync(files);
+                await _fileStorageService.ProcessFilesAsync(model.Files);
                 return Ok(new { Message = "Todos los archivos fueron procesados y embeddings guardados." });
             }
             catch (Exception ex)
@@ -32,6 +33,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 return StatusCode(500, $"Error: {ex.Message}");
             }
         }
+
     }
 }
 
