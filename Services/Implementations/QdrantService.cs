@@ -29,7 +29,7 @@ public class QdrantService: IQdrantService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error al crear la colección: {ex.Message}");
+            Console.WriteLine($"Error creating collection: {ex.Message}");
         }
     }
 

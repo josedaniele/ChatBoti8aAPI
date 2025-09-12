@@ -1,4 +1,4 @@
-﻿using ChatBotAcaciaAPI.Models;
+﻿using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Twilio.TwiML;

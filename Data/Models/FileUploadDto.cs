@@ -1,8 +1,7 @@
-﻿using ChatBotAcaciaAPI.Validation;
-using ChatBotAcaciaAPI.Validations;
+﻿using ChatBotAcaciaAPI.Validations;
 using System.ComponentModel.DataAnnotations;
 
-namespace ChatBotAcaciaAPI.Models
+namespace ChatBotAcaciaAPI.Data.Models
 {
     public class FileUploadDto
     {

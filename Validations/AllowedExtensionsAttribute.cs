@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ChatBotAcaciaAPI.Validation
+namespace ChatBotAcaciaAPI.Validations
 {
     public class AllowedExtensionsAttribute : ValidationAttribute
     {
