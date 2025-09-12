@@ -3,6 +3,8 @@ using ChatBotAcaciaAPI.Data.Profiles;
 using ChatBotAcaciaAPI.DBContext;
 using ChatBotAcaciaAPI.Services.Implementations;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using Mapster;
+using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using OpenAI;
@@ -108,12 +110,21 @@ builder.Services.AddSingleton<ChatClient>(sp =>
     );
 });
 
+AdminMappingConfig.RegisterMappings();
+builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
+builder.Services.AddScoped<IMapper, ServiceMapper>();
 builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
 builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 builder.Services.AddSingleton<IQdrantService, QdrantService>();
 builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IQueryService, QueryService>();
 builder.Services.AddSingleton<IFileStorageService, FileStorageService>();
+builder.Services.AddSingleton<IPasswordService, PasswordService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<ISuperAdminService, SuperAdminService>();
+builder.Services.AddScoped<IWspUserService, WspUserService>();
+builder.Services.AddScoped<IEnterpriseService, EnterpriseService>();
 
 
 var app = builder.Build();
