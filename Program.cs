@@ -1,17 +1,80 @@
 using Azure;
-using ChatBotAcaciaAPI;
+using ChatBotAcaciaAPI.Data.Profiles;
+using ChatBotAcaciaAPI.DBContext;
 using ChatBotAcaciaAPI.Services.Implementations;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 using OpenAI;
 using OpenAI.Chat;
 using OpenAI.Embeddings;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Bind Authentication
+builder.Configuration["Authentication:SecretForKey"] = Environment.GetEnvironmentVariable("SECRET_FOR_KEY");
+
+// Bind Connection String
+builder.Configuration["ConnectionStrings:ChatBotAcaciaConnectionString"] =
+    Environment.GetEnvironmentVariable("CHATBOT_CONNECTION_STRING");
+
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddSwaggerGen(setupAction =>
+{
+    setupAction.AddSecurityDefinition("ChatBotAcaciaAPIBearerAuth", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        Description = "Paste Token Generated upon login."
+    });
+
+    setupAction.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "ChatBotAcaciaAPIBearerAuth"                }
+            },
+            new List<string>()
+        }
+    });
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+var connectionString = builder.Configuration.GetConnectionString("ChatBotAcaciaConnectionString");
+
+builder.Services.AddDbContextPool<SystemContext>(options =>
+{
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
+        mySqlOptions => mySqlOptions.EnableRetryOnFailure(3));
+
+    if (builder.Environment.IsDevelopment())
+    {
+        options.EnableSensitiveDataLogging();
+        options.EnableDetailedErrors();
+    }
+});
+
+builder.Services.AddAuthentication("Bearer")
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Authentication:Issuer"],
+            ValidAudience = builder.Configuration["Authentication:Audience"],
+            IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
+                Encoding.ASCII.GetBytes(builder.Configuration["Authentication:SecretForKey"]))
+        };
+    });
 
 // Configure OpenAI Client for Azure OpenAI
 var azureEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
