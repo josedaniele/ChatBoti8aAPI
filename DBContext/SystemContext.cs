@@ -15,19 +15,26 @@ namespace ChatBotAcaciaAPI.DBContext
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasDiscriminator(u => u.UserType);
+
+            // Relationships
             modelBuilder.Entity<Enterprise>()
                 .HasMany(e => e.Admins)
                 .WithOne(a => a.Enterprise)
                 .HasForeignKey(a => a.EnterpriseId)
                 .OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Enterprise>()
-                .HasIndex(e => e.TaxIdentifier)
-                .IsUnique();
-            modelBuilder.Entity<Enterprise>()
                 .HasMany(e => e.WspUsers)
                 .WithOne(a => a.Enterprise)
                 .HasForeignKey(a => a.EnterpriseId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Unique constraints
+            modelBuilder.Entity<Enterprise>()
+                .HasIndex(e => e.TaxIdentifier)
+                .IsUnique();
+            modelBuilder.Entity<WspUser>()
+                .HasIndex(w => w.PhoneNumber)
+                .IsUnique();
 
         }
 
