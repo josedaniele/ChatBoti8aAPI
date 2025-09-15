@@ -1,6 +1,8 @@
 ﻿using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using Twilio.Security;
 using Twilio.TwiML;
 
 [Route("api/[controller]")]
@@ -8,10 +10,12 @@ using Twilio.TwiML;
 public class WhatsAppController : ControllerBase
 {
     private readonly IQueryService _queryService;
+    private readonly IConfiguration _config;
 
-    public WhatsAppController(IQueryService queryService)
+    public WhatsAppController(IQueryService queryService, IConfiguration config)
     {
         _queryService = queryService;
+        _config = config;
     }
 
     [HttpPost]
@@ -23,7 +27,15 @@ public class WhatsAppController : ControllerBase
     [HttpPost("twilio")]
     public async Task<IActionResult> ReceiveFromWhatsApp([FromForm] string AccountSid, [FromForm] string Body)
     {
-        Console.WriteLine($"Mensaje desde WhatsApp {AccountSid}: {Body}");
+        var validator = new RequestValidator(_config["Twilio:AuthToken"]);
+        var signature = Request.Headers["X-Twilio-Signature"];
+        var url = Request.GetDisplayUrl();
+
+        var form= Request.Form.ToDictionary(k => k.Key, v => v.Value.ToString());
+        if (!validator.Validate(url, form, signature))
+        {
+            return Unauthorized();
+        }
 
         var response = await _queryService.AnswerUserQueryAsync(AccountSid, Body);
 

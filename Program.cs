@@ -16,6 +16,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Bind Authentication
 builder.Configuration["Authentication:SecretForKey"] = Environment.GetEnvironmentVariable("SECRET_FOR_KEY");
+builder.Configuration["Twilio:AuthToken"] = Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN");
+builder.Configuration["Twilio:AccountSid"] = Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID");
 
 // Bind Connection String
 builder.Configuration["ConnectionStrings:ChatBotAcaciaConnectionString"] =
@@ -135,7 +137,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
