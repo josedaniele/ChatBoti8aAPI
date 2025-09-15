@@ -2,10 +2,12 @@
 using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.Services.Implementations;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ChatBotAcaciaAPI.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     [ApiController]
     [Route("api/[controller]")]
     public class EnterpriseController : ControllerBase
