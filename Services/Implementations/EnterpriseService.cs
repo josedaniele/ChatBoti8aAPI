@@ -11,10 +11,12 @@ namespace ChatBotAcaciaAPI.Services.Implementations
     {
         private readonly IMapper _mapper;
         private readonly SystemContext _context;
-        public EnterpriseService(SystemContext context, IMapper mapper)
+        private readonly IQdrantService _qdrantService;
+        public EnterpriseService(SystemContext context, IMapper mapper, IQdrantService qdrantService)
         {
             _context = context;
             _mapper = mapper;
+            _qdrantService = qdrantService;
         }
 
         public async Task<Enterprise> GetEnterpriseByTaxID(string taxID)
@@ -32,6 +34,7 @@ namespace ChatBotAcaciaAPI.Services.Implementations
         {
             Enterprise? enterprise = _mapper.From(enterpriseDto).AdaptToType<Enterprise>();
             _context.Enterprises.Add(enterprise);
+            await _qdrantService.CreateCollectionAsync(enterprise.Id, 3072);
             await _context.SaveChangesAsync();
             return enterprise;
         }

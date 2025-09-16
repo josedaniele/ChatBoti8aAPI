@@ -1,4 +1,5 @@
-﻿using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBotAcaciaAPI.Data.Entities;
+using ChatBotAcaciaAPI.Services.Interfaces;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
 
@@ -11,8 +12,9 @@ public class QdrantService: IQdrantService
         _client = new QdrantClient(new Uri(url));
     }
 
-    public async Task CreateCollectionAsync(string collectionName ,int vectorSize)
+    public async Task CreateCollectionAsync(Guid enterpriseId ,int vectorSize = 3072)
     {
+        string collectionName= $"enterprise_{enterpriseId}";
         try
         {
         var collections = await _client.ListCollectionsAsync();

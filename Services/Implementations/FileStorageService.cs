@@ -49,7 +49,6 @@ namespace ChatBotAcaciaAPI.Services.Implementations
                 foreach (var section in sections)
                 {
                     var (embeddings, chunks) = await _embeddingService.GenerateEmbeddingsForChunksAsync(section.Value);
-                    await _qdrantService.CreateCollectionAsync(collectionName, embeddings[0].Length);
 
                     for (int i = 0; i < embeddings.Count; i++)
                     {
