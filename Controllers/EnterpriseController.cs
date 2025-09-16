@@ -49,7 +49,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 return Conflict("Este cuit ya esta en uso");
             }
             Enterprise createdEnterprise = await _enterpriseService.CreateEnterprise(enterpriseDto);
-            return CreatedAtRoute(nameof(GetEnterpriseByTaxID), new { CUIT = enterpriseDto.TaxIdentifier }, enterpriseDto);
+            return CreatedAtRoute(nameof(GetEnterpriseByTaxID), new { taxID = enterpriseDto.TaxIdentifier }, createdEnterprise);
         }
     }
 }
