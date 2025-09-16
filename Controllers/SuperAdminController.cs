@@ -23,7 +23,7 @@ namespace ChatBotAcaciaAPI.Controllers
         {
             try
             {
-                User user = _superAdminService.GetSuperAdminByEmail(email);
+                UserPublicDto user = _superAdminService.GetSuperAdminByEmail(email);
                 if (user == null)
                 {
                     return NotFound();
@@ -41,7 +41,7 @@ namespace ChatBotAcaciaAPI.Controllers
         {
             try
             {
-                List<SuperAdmin> superAdmins = _superAdminService.GetAllSuperAdmins();
+                List<UserPublicDto> superAdmins = _superAdminService.GetAllSuperAdmins();
                 return Ok(superAdmins);
             }
             catch (Exception ex)
@@ -57,12 +57,12 @@ namespace ChatBotAcaciaAPI.Controllers
                 {
                     return BadRequest("La solicitud no puede ser nula");
                 }
-                User userInUse = await _userService.GetUserByEmail(userDto.Email);
+                UserPublicDto? userInUse = await _userService.GetUserByEmail(userDto.Email);
                 if(userInUse != null)
                 {
                 return Conflict("Este email ya esta en uso");
                 }
-                SuperAdmin createdAdmin = _superAdminService.CreateSuperAdmin(userDto);
+                UserPublicDto createdAdmin = _superAdminService.CreateSuperAdmin(userDto);
                 await _superAdminService.SaveChangesAsync();
             return CreatedAtRoute(nameof(GetSuperAdminByEmail), new { email = userDto.Email }, userDto);
         }
@@ -73,7 +73,7 @@ namespace ChatBotAcaciaAPI.Controllers
             {
                 return BadRequest();
             }
-                SuperAdmin superAdminEdit= _superAdminService.EditSuperAdmin(superAdminEdited, emailSuperAdmin);
+                UserPublicDto superAdminEdit= _superAdminService.EditSuperAdmin(superAdminEdited, emailSuperAdmin);
                 if(superAdminEdit == null)
                 {
                     return NotFound($"El admin con correo electrónico '{emailSuperAdmin}' no se encontró.");
@@ -84,12 +84,12 @@ namespace ChatBotAcaciaAPI.Controllers
         [HttpDelete("{superAdminEmail}")]
         public async Task<IActionResult> DeleteUser(string superAdminEmail)
         {
-                var superAdminToDelete = _superAdminService.GetSuperAdminByEmail(superAdminEmail);
+                UserPublicDto superAdminToDelete = _superAdminService.GetSuperAdminByEmail(superAdminEmail);
                 if (superAdminToDelete == null)
                 {
                     return NotFound("Admin inexistente");
                 }
-                _superAdminService.DeleteSuperAdmin((SuperAdmin) superAdminToDelete);
+                _superAdminService.DeleteSuperAdmin((UserPublicDto) superAdminToDelete);
                 await _superAdminService.SaveChangesAsync();
                 return NoContent();
         }

@@ -2,6 +2,8 @@
 using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.DBContext;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using DocumentFormat.OpenXml.Spreadsheet;
+using Mapster;
 using MapsterMapper;
 
 namespace ChatBotAcaciaAPI.Services.Implementations
@@ -17,48 +19,60 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             _mapper = mapper;
             _paswordHasherService = paswordHasherService;
         }
-        public User GetSuperAdminByEmail(string email)
+        public UserPublicDto GetSuperAdminByEmail(string email)
         {
             try
             {
-                return _context.SuperAdmins.FirstOrDefault(u => u.Email == email);
+                User? superAdmin =_context.SuperAdmins.FirstOrDefault(u => u.Email == email);
+                
+                if (superAdmin == null) return null;
+
+                return _mapper.From(superAdmin).AdaptToType<UserPublicDto>();
             }
             catch (Exception ex)
             {
                 throw new Exception($"Error al obtener el administrador con Email {email}: {ex.Message}", ex);
             }
         }
-        public List<SuperAdmin> GetAllSuperAdmins()
+        public List<UserPublicDto> GetAllSuperAdmins()
         {
-            return _context.SuperAdmins.Where(u => u.IsDeleted == false).ToList();
+            return _context.SuperAdmins
+                .Where(u => !u.IsDeleted)
+                .ProjectToType<UserPublicDto>() 
+                .ToList();
         }
 
-        public SuperAdmin CreateSuperAdmin(UserDto userDto)
+        public UserPublicDto CreateSuperAdmin(UserDto userDto)
         {
             string passwordHash = _paswordHasherService.HashPassword(userDto.Password);
             userDto.Password = passwordHash;
+
             SuperAdmin? userEntity = _mapper.From(userDto).AdaptToType<SuperAdmin>();
             _context.SuperAdmins.Add(userEntity);
-            return userEntity;
+
+            return _mapper.From(userEntity).AdaptToType<UserPublicDto>();
         }
-        public SuperAdmin EditSuperAdmin(EditUserDto admin, string emailAdmin)
+        public UserPublicDto EditSuperAdmin(EditUserDto admin, string emailAdmin)
         {
-            SuperAdmin superAdminToEdit = _context.SuperAdmins.SingleOrDefault(u => u.Email == emailAdmin);
-            if (superAdminToEdit == null)
-            {
-                return null;
-            }
+            SuperAdmin? superAdminToEdit = _context.SuperAdmins.SingleOrDefault(u => u.Email == emailAdmin);
+            
+            if (superAdminToEdit == null) return null;
+
             SuperAdmin superAdminEdited = _mapper.From(admin).AdaptTo(superAdminToEdit);
             _context.SuperAdmins.Update(superAdminEdited);
-            return superAdminEdited;
+
+            return _mapper.From(superAdminEdited).AdaptToType<UserPublicDto>();
         }
-        public void DeleteSuperAdmin(SuperAdmin superAdminToDelete)
+        public void DeleteSuperAdmin(UserPublicDto superAdminToDelete)
         {
             if (superAdminToDelete == null)
             {
                 throw new ArgumentNullException(nameof(superAdminToDelete));
             }
-            _context.Remove(superAdminToDelete);
+            var adminsToDelete = _context.SuperAdmins
+            .Where(u => u.Email == superAdminToDelete.Email);
+
+             _context.SuperAdmins.RemoveRange(adminsToDelete);
         }
         public async Task<bool> SaveChangesAsync()
         {

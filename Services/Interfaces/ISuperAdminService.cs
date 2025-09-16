@@ -5,12 +5,12 @@ namespace ChatBotAcaciaAPI.Services.Interfaces
 {
     public interface ISuperAdminService
     {
-        public User GetSuperAdminByEmail(string email);
-        List<SuperAdmin> GetAllSuperAdmins();
-        SuperAdmin CreateSuperAdmin(UserDto userDto);
-        SuperAdmin EditSuperAdmin(EditUserDto superAdminEdited, string emailClient);
+        public UserPublicDto GetSuperAdminByEmail(string email);
+        List<UserPublicDto> GetAllSuperAdmins();
+        UserPublicDto CreateSuperAdmin(UserDto userDto);
+        UserPublicDto EditSuperAdmin(EditUserDto superAdminEdited, string emailClient);
 
-        void DeleteSuperAdmin(SuperAdmin superAdminToDelete);
+        void DeleteSuperAdmin(UserPublicDto superAdminToDelete);
         Task<bool> SaveChangesAsync();
     }
 }
