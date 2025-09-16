@@ -28,6 +28,22 @@ namespace ChatBotAcaciaAPI.Services.Implementations
                 throw new Exception($"Error al obtener el administrador con Email {email}: {ex.Message}", ex);
             }
         }
+        public Guid GetEnterpriseByEmail(string email)
+        {
+            try
+            {
+                var admin = _context.Admins.FirstOrDefault(u => u.Email == email);
+                if (admin == null)
+                {
+                    throw new Exception($"No se encontró un administrador con el email {email}");
+                }
+                return admin.EnterpriseId;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al obtener la empresa del administrador con Email {email}: {ex.Message}", ex);
+            }
+        }
         public List<Admin> GetAllAdmins()
         {
             return _context.Admins.Where(u => u.IsDeleted == false).ToList();

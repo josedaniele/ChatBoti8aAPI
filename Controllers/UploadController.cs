@@ -2,6 +2,7 @@
 using ChatBotAcaciaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace ChatBotAcaciaAPI.Controllers
 {
@@ -11,10 +12,12 @@ namespace ChatBotAcaciaAPI.Controllers
     public class UploadController : ControllerBase
     {
         private readonly IFileStorageService _fileStorageService;
+        private readonly IAdminService _adminService;
 
-        public UploadController(IFileStorageService fileStorageService)
+        public UploadController(IFileStorageService fileStorageService, IAdminService adminService)
         {
             _fileStorageService = fileStorageService;
+            _adminService = adminService;
         }
 
         [ApiExplorerSettings(IgnoreApi = true)]
@@ -26,7 +29,9 @@ namespace ChatBotAcaciaAPI.Controllers
 
             try
             {
-                await _fileStorageService.ProcessFilesAsync(model.Files);
+                string email = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email).Value.ToString();
+                var enterpriseId = _adminService.GetEnterpriseByEmail(email);
+                await _fileStorageService.ProcessFilesAsync(model.Files, enterpriseId);
                 return Ok(new { Message = "Todos los archivos fueron procesados y embeddings guardados." });
             }
             catch (Exception ex)

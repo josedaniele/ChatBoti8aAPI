@@ -5,23 +5,22 @@ using Qdrant.Client.Grpc;
 public class QdrantService: IQdrantService
 {
     private readonly QdrantClient _client;
-    private readonly string _collectionName = "embeddings";
 
     public QdrantService(string url = "http://localhost:6334")
     {
         _client = new QdrantClient(new Uri(url));
     }
 
-    public async Task CreateCollectionAsync(int vectorSize)
+    public async Task CreateCollectionAsync(string collectionName ,int vectorSize)
     {
         try
         {
         var collections = await _client.ListCollectionsAsync();
-        if (collections.Contains(_collectionName))
+        if (collections.Contains(collectionName))
         {
             return;
         }
-        await _client.CreateCollectionAsync(_collectionName, new VectorParams
+        await _client.CreateCollectionAsync(collectionName, new VectorParams
         {
             Size = (ulong)vectorSize,
             Distance = Distance.Cosine
@@ -33,7 +32,7 @@ public class QdrantService: IQdrantService
         }
     }
 
-    public async Task InsertEmbeddingAsync(string id, float[] vector, Dictionary<string, object> metadata)
+    public async Task InsertEmbeddingAsync(string collectionName, string id, float[] vector, Dictionary<string, object> metadata)
     {
         var point = new PointStruct
         {
@@ -47,20 +46,64 @@ public class QdrantService: IQdrantService
             point.Payload.Add(kv.Key, ToGrpcValue(kv.Value));
         }
 
-        await _client.UpsertAsync(_collectionName, new[] { point });
+        await _client.UpsertAsync(collectionName, new[] { point });
     }
 
     // Buscar embeddings similares
-    public async Task<IReadOnlyList<ScoredPoint>> SearchAsync(float[] queryVector, int topK = 5)
+    public async Task<IReadOnlyList<ScoredPoint>> SearchAsync(string collectionName, float[] queryVector, int topK = 5)
     {
         var results = await _client.SearchAsync(
-            collectionName: _collectionName,
+            collectionName: collectionName,
             vector: queryVector.AsMemory(),
             limit: (ulong)topK
         );
 
         return results;
     }
+
+    public async Task DeleteByFileNameAsync(string collectionName, string filenameToDelete)
+    {
+        try
+        {
+            var filter = new Filter();
+            filter.Must.Add(new Condition
+            {
+                Field = new FieldCondition
+                {
+                    Key = "filename",
+                    Match = new Match
+                    {
+                        Text = filenameToDelete
+                    }
+                }
+            });
+
+            var countResult = await _client.CountAsync(
+                collectionName: collectionName,
+                filter: filter,
+                exact: true
+            );
+
+            if (countResult == 0)
+            {
+                Console.WriteLine($"El archivo '{filenameToDelete}' no se encuentra en la DB");
+            }
+            else
+            {
+                await _client.DeleteAsync(
+                    collectionName: collectionName,
+                    filter: filter
+                );
+
+                Console.WriteLine($"Se eliminaron {countResult} vectores del archivo '{filenameToDelete}'");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting embeddings for {filenameToDelete} in {collectionName}: {ex.Message}");
+        }
+    }
+
     private static Value ToGrpcValue(object obj)
     {
         return obj switch

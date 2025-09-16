@@ -2,6 +2,7 @@
 {
     public interface IDocumentProcessorService
     {
-        Dictionary<string, string> GetDocumentSections(string filePath);
+        Dictionary<string, string> GetDocumentSections(Stream fileStream, string extension);
+        Dictionary<string, string> GetExcelSections(Stream fileStream);
     }
 }
