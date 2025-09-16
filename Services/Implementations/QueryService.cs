@@ -16,11 +16,13 @@ public class QueryService : IQueryService
         _aiService = aiService;
     }
 
-    public async Task<string> AnswerUserQueryAsync(string AccountSid, string question)
+    public async Task<string> AnswerUserQueryAsync(string WaId, Guid enterpriseId, string question)
     {
         var questionEmbedding = await _embeddingService.GenerateEmbeddingAsync(question);
 
-        var similarPoints = await _qdrantService.SearchAsync(questionEmbedding, topK: 5);
+        var collectionName = $"enterprise_{enterpriseId}";
+
+        var similarPoints = await _qdrantService.SearchAsync(collectionName,questionEmbedding, topK: 5);
 
         // 3. Recuperar el contenido relevante de los PDFs (asumiendo que está en el payload)
         var context = string.Join("\n\n", similarPoints.Select(p =>
@@ -34,7 +36,7 @@ public class QueryService : IQueryService
              $"La conversación previa con el usuario debe ser tenida en cuenta para esta respuesta.\n" +
              $"Si el usuario pide informacion o pregunta algo respondele sin inventar información. Usuario:\n{question}";
 
-        var response = await _aiService.GetResponseAsync(AccountSid , prompt);
+        var response = await _aiService.GetResponseAsync(WaId , prompt);
 
         return response;
     }

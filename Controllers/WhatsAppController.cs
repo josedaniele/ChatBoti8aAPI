@@ -1,5 +1,8 @@
-﻿using ChatBotAcaciaAPI.Data.Models;
+﻿using ChatBotAcaciaAPI.Data.Entities;
+using ChatBotAcaciaAPI.Data.Models;
+using ChatBotAcaciaAPI.Services.Implementations;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Twilio.Security;
@@ -11,21 +14,17 @@ public class WhatsAppController : ControllerBase
 {
     private readonly IQueryService _queryService;
     private readonly IConfiguration _config;
+    private readonly IWspUserService _wspUserService;
 
-    public WhatsAppController(IQueryService queryService, IConfiguration config)
+    public WhatsAppController(IQueryService queryService, IConfiguration config, IWspUserService wspUserService)
     {
         _queryService = queryService;
         _config = config;
+        _wspUserService = wspUserService;
     }
-
-    [HttpPost]
-    public async Task<IActionResult> ReceiveMessage([FromBody] MessageRequestDto request)
-    {
-        var response = await _queryService.AnswerUserQueryAsync("local",request.Message);
-        return Ok(new { reply = response });
-    }
+    
     [HttpPost("twilio")]
-    public async Task<IActionResult> ReceiveFromWhatsApp([FromForm] string AccountSid, [FromForm] string Body)
+    public async Task<IActionResult> ReceiveFromWhatsApp([FromForm] string WaId, [FromForm] string Body)
     {
         var validator = new RequestValidator(_config["Twilio:AuthToken"]);
         var signature = Request.Headers["X-Twilio-Signature"];
@@ -36,8 +35,12 @@ public class WhatsAppController : ControllerBase
         {
             return Unauthorized();
         }
-
-        var response = await _queryService.AnswerUserQueryAsync(AccountSid, Body);
+        WspUser? user = await _wspUserService.GetUserByPhoneNumber(WaId);
+        if (user == null)
+        {
+            return NotFound();
+        }
+        var response = await _queryService.AnswerUserQueryAsync(WaId, user.EnterpriseId, Body);
 
         var twiml = new MessagingResponse();
         twiml.Message(response);
