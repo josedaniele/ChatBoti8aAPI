@@ -26,13 +26,13 @@ namespace ChatBotAcaciaAPI.Controllers
                 UserPublicDto user = _superAdminService.GetSuperAdminByEmail(email);
                 if (user == null)
                 {
-                    return NotFound();
+                    return NotFound("Superadmin no encontrado");
                 }
                 return Ok(user);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, "Error al obtener el administrador por correo electrónico: " + ex.Message);
+                return StatusCode(500, "Error al obtener el Superadmin por correo electrónico: " + ex.Message);
             }
         }
 
@@ -46,7 +46,7 @@ namespace ChatBotAcaciaAPI.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, "Error al obtener la lista de administradores: " + ex.Message);
+                return StatusCode(500, "Error al obtener la lista de Superadmins: " + ex.Message);
             }
         }
 
@@ -76,7 +76,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 UserPublicDto superAdminEdit= _superAdminService.EditSuperAdmin(superAdminEdited, emailSuperAdmin);
                 if(superAdminEdit == null)
                 {
-                    return NotFound($"El admin con correo electrónico '{emailSuperAdmin}' no se encontró.");
+                    return NotFound($"El Superadmin con correo electrónico '{emailSuperAdmin}' no se encontró.");
             }
                 await _superAdminService.SaveChangesAsync();
                 return Ok(superAdminEdited);
@@ -87,7 +87,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 UserPublicDto superAdminToDelete = _superAdminService.GetSuperAdminByEmail(superAdminEmail);
                 if (superAdminToDelete == null)
                 {
-                    return NotFound("Admin inexistente");
+                    return NotFound("Sueradmin no encontrado");
                 }
                 _superAdminService.DeleteSuperAdmin((UserPublicDto) superAdminToDelete);
                 await _superAdminService.SaveChangesAsync();

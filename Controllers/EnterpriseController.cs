@@ -27,7 +27,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 Enterprise enterprise = await _enterpriseService.GetEnterpriseByTaxID(taxID);
                 if (enterprise == null)
                 {
-                    return NotFound();
+                    return NotFound("Empresa no encontrada");
                 }
                 return Ok(enterprise);
             }

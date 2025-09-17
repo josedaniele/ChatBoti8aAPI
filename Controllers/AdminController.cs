@@ -28,7 +28,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 User user = _adminService.GetAdminByEmail(email);
                 if (user == null)
                 {
-                    return NotFound();
+                    return NotFound("Admin no encontrado");
                 }
                 return Ok(user);
             }
@@ -59,7 +59,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 {
                     return BadRequest("La solicitud no puede ser nula");
                 }
-                User userInUse = await _userService.GetUserByEmail(userDto.Email);
+                UserPublicDto userInUse = await _userService.GetUserByEmail(userDto.Email);
                 if(userInUse != null)
                 {
                 return Conflict("Este email ya esta en uso");

@@ -28,7 +28,7 @@ namespace ChatBotAcaciaAPI.Controllers
             if (!validateResult.Result)
                 return BadRequest(validateResult.Message);
 
-            User? user = await _userService.GetUserByEmail(credentialDto.Email);
+            UserPublicDto? user = await _userService.GetUserByEmail(credentialDto.Email);
             if (user == null)
                 return BadRequest("User not found");
 

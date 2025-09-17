@@ -29,7 +29,7 @@ namespace ChatBotAcaciaAPI.Controllers
         public async Task<IActionResult> GetUser(string phoneNumber)
         {
             WspUser? user = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
-            if (user == null) return NotFound();
+            if (user == null) return NotFound("Usuario no encontrado");
             return Ok(user);
         }
 
