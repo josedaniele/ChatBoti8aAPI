@@ -4,6 +4,7 @@ using ChatBotAcaciaAPI.Services.Implementations;
 using ChatBotAcaciaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace ChatBotAcaciaAPI.Controllers
 {
@@ -13,10 +14,12 @@ namespace ChatBotAcaciaAPI.Controllers
     public class WspUserController: ControllerBase
     {
         private readonly IWspUserService _wspUserService;
+        private readonly IAdminService _adminService;
 
-        public WspUserController(IWspUserService wspUserService)
+        public WspUserController(IWspUserService wspUserService, IAdminService adminService)
         {
             _wspUserService = wspUserService;
+            _adminService = adminService;
         }
 
         [HttpPost]
@@ -32,13 +35,19 @@ namespace ChatBotAcaciaAPI.Controllers
             {
                 return Conflict("Este numero ya esta en uso");
             }
+            
+            var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            string? email = emailClaim?.Value;
+            if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
 
-            WspUserPublicDto user = await _wspUserService.CreateUser(userDto);
-            return CreatedAtRoute(nameof(GetUser), new { phoneNumber = user.PhoneNumber }, user);
+            Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+
+            WspUserPublicDto user = await _wspUserService.CreateUser(userDto,enterpriseId);
+            return CreatedAtRoute(nameof(GetUserByPhoneNumber), new { phoneNumber = user.PhoneNumber }, user);
         }
 
-        [HttpGet("{phoneNumber}", Name = nameof(GetUser))]
-        public async Task<IActionResult> GetUser(string phoneNumber)
+        [HttpGet("{phoneNumber}", Name = nameof(GetUserByPhoneNumber))]
+        public async Task<IActionResult> GetUserByPhoneNumber(string phoneNumber)
         {
             WspUserPublicDto? user = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
             if (user == null) return NotFound("Usuario no encontrado");

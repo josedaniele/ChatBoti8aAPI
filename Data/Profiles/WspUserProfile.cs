@@ -11,8 +11,7 @@ namespace ChatBotAcaciaAPI.Data.Profiles
             TypeAdapterConfig<WspUserDto, WspUser>.NewConfig()
                 .Map(dest => dest.PhoneNumber, src => src.PhoneNumber)
                 .Map(dest => dest.Name, src => src.Name)
-                .Map(dest => dest.LastName, src => src.LastName)
-                .Map(dest => dest.EnterpriseId, src => src.EnterpriseId);
+                .Map(dest => dest.LastName, src => src.LastName);
             TypeAdapterConfig<WspUser, WspUserPublicDto>.NewConfig()
                 .Map(dest => dest.PhoneNumber, src => src.PhoneNumber)
                 .Map(dest => dest.Name, src => src.Name)

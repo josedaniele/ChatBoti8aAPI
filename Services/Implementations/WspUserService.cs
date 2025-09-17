@@ -27,9 +27,11 @@ namespace ChatBotAcaciaAPI.Services.Implementations
 
             return _mapper.From(wspUser).AdaptToType<WspUserPublicDto>();
         }
-        public async Task<WspUserPublicDto> CreateUser(WspUserDto userDto)
+        public async Task<WspUserPublicDto> CreateUser(WspUserDto userDto, Guid enterpriseId)
         {
             WspUser? userEntity = _mapper.From(userDto).AdaptToType<WspUser>();
+            userEntity.EnterpriseId = enterpriseId;
+
             _context.WspUsers.Add(userEntity);
 
             await _context.SaveChangesAsync();
