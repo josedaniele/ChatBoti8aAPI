@@ -30,6 +30,19 @@ namespace ChatBotAcaciaAPI.Services.Implementations
                 throw new Exception($"Error al obtener la empresa con CUIT {taxID}: {ex.Message}", ex);
             }
         }
+        public async Task<Guid?> GetEnterpriseById(Guid id)
+        {
+            try
+            {
+                Enterprise? enterprise = await _context.Enterprises.FirstOrDefaultAsync(e => e.Id == id);
+                if (enterprise == null) return null; 
+                return enterprise.Id;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al obtener la empresa con ID {id}: {ex.Message}", ex);
+            }
+        }
         public async Task<Enterprise> CreateEnterprise(EnterpriseDto enterpriseDto)
         {
             Enterprise? enterprise = _mapper.From(enterpriseDto).AdaptToType<Enterprise>();

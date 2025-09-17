@@ -13,11 +13,13 @@ namespace ChatBotAcaciaAPI.Controllers
     {
         private readonly IAdminService _adminService;
         private readonly IUserService _userService;
+        private readonly IEnterpriseService _enterpriseService;
 
-        public AdminController(IAdminService adminService, IUserService userService)
+        public AdminController(IAdminService adminService, IUserService userService, IEnterpriseService enterpriseService)
         {
             _adminService = adminService;
             _userService = userService;
+            _enterpriseService = enterpriseService;
         }
 
         [HttpGet("{email}", Name = nameof(GetAdminByEmail))]
@@ -53,19 +55,27 @@ namespace ChatBotAcaciaAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAdmin([FromBody] AdminDto userDto)
+        public async Task<IActionResult> CreateAdmin([FromBody] AdminDto adminDto)
         {
-                if (userDto == null)
-                {
-                    return BadRequest("La solicitud no puede ser nula");
-                }
-                UserPublicDto? userInUse = await _userService.GetUserByEmail(userDto.Email);
-                if(userInUse != null)
-                {
+            if (adminDto == null)
+            {
+                return BadRequest("La solicitud no puede ser nula");
+            }
+            UserPublicDto? userInUse = await _userService.GetUserByEmail(adminDto.Email);
+            
+            if(userInUse != null)
+            {
                 return Conflict("Este email ya esta en uso");
-                }
-                AdminPublicDto createdAdmin = _adminService.CreateAdmin(userDto);
-                await _adminService.SaveChangesAsync();
+            }
+            
+            Guid? existingEnterpriseId = await _enterpriseService.GetEnterpriseById(adminDto.EnterpriseId);
+            if (existingEnterpriseId == null)
+            {
+                return BadRequest("La empresa seleccionada no existe.");
+            }
+            AdminPublicDto createdAdmin = _adminService.CreateAdmin(adminDto);
+            await _adminService.SaveChangesAsync();
+            
             return CreatedAtRoute(nameof(GetAdminByEmail), new { email = createdAdmin.Email }, createdAdmin);
         }
         [HttpPut]

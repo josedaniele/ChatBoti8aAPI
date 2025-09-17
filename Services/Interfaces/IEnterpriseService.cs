@@ -7,5 +7,7 @@ namespace ChatBotAcaciaAPI.Services.Interfaces
     {
         Task<Enterprise> CreateEnterprise(EnterpriseDto enterpriseDto);
         Task<Enterprise> GetEnterpriseByTaxID(string taxID);
+
+        Task<Guid?> GetEnterpriseById(Guid id);
     }
 }
