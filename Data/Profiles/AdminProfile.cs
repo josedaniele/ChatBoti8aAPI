@@ -19,6 +19,13 @@ namespace ChatBotAcaciaAPI.Data.Profiles
             TypeAdapterConfig<EditUserDto, Admin>.NewConfig()
                 .Map(dest => dest.Name, src => src.Name)
                 .Map(dest => dest.LastName, src => src.LastName);
+
+            TypeAdapterConfig<Admin, AdminPublicDto>.NewConfig()
+                .Map(dest => dest.Email, src => src.Email)
+                .Map(dest => dest.Name, src => src.Name)
+                .Map(dest => dest.LastName, src => src.LastName)
+                .Map(dest => dest.UserType, src => src.UserType)
+                .Map(dest => dest.EnterpriseName, src => src.Enterprise.Name);
         }
     }
 }

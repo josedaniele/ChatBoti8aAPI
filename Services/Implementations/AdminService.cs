@@ -2,7 +2,9 @@
 using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.DBContext;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using Mapster;
 using MapsterMapper;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChatBotAcaciaAPI.Services.Implementations
 {
@@ -17,11 +19,17 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             _mapper = mapper;
             _paswordHasherService = paswordHasherService;
         }
-        public User GetAdminByEmail(string email)
+        public AdminPublicDto GetAdminByEmail(string email)
         {
             try
             {
-                return _context.Admins.FirstOrDefault(u => u.Email == email);
+                Admin? admin= _context.Admins
+                        .Include(u => u.Enterprise)
+                        .FirstOrDefault(u => u.Email == email);
+
+                if (admin == null) return null;
+
+                return _mapper.From(admin).AdaptToType<AdminPublicDto>();
             }
             catch (Exception ex)
             {
@@ -32,7 +40,7 @@ namespace ChatBotAcaciaAPI.Services.Implementations
         {
             try
             {
-                var admin = _context.Admins.FirstOrDefault(u => u.Email == email);
+                Admin? admin = _context.Admins.FirstOrDefault(u => u.Email == email);
                 if (admin == null)
                 {
                     throw new Exception($"No se encontró un administrador con el email {email}");
@@ -44,37 +52,45 @@ namespace ChatBotAcaciaAPI.Services.Implementations
                 throw new Exception($"Error al obtener la empresa del administrador con Email {email}: {ex.Message}", ex);
             }
         }
-        public List<Admin> GetAllAdmins()
+        public List<AdminPublicDto> GetAllAdmins()
         {
-            return _context.Admins.Where(u => u.IsDeleted == false).ToList();
+            return _context.Admins
+                .Where(u => u.IsDeleted == false)
+                .ProjectToType<AdminPublicDto>()
+                .ToList();
         }
 
-        public Admin CreateAdmin(AdminDto userDto)
+        public AdminPublicDto CreateAdmin(AdminDto userDto)
         {
             string passwordHash = _paswordHasherService.HashPassword(userDto.Password);
             userDto.Password = passwordHash;
+
             Admin? userEntity = _mapper.From(userDto).AdaptToType<Admin>();
+
             _context.Admins.Add(userEntity);
-            return userEntity;
+
+            return _mapper.From(userEntity).AdaptToType<AdminPublicDto>();
         }
-        public Admin EditAdmin(EditUserDto admin, string emailAdmin)
+        public AdminPublicDto EditAdmin(EditUserDto admin, string emailAdmin)
         {
-            Admin adminToEdit = _context.Admins.SingleOrDefault(u => u.Email == emailAdmin);
-            if (adminToEdit == null)
-            {
-                return null;
-            }
+            Admin? adminToEdit = _context.Admins.SingleOrDefault(u => u.Email == emailAdmin);
+
+            if (adminToEdit == null) return null;
+
             Admin adminEdited = _mapper.From(admin).AdaptTo(adminToEdit);
             _context.Admins.Update(adminEdited);
-            return adminEdited;
+            return _mapper.From(adminEdited).AdaptToType<AdminPublicDto>();
         }
-        public void DeleteAdmin(Admin adminToDelete)
+        public void DeleteAdmin(AdminPublicDto adminToDelete)
         {
             if (adminToDelete == null)
             {
                 throw new ArgumentNullException(nameof(adminToDelete));
             }
-            _context.Remove(adminToDelete);
+            var adminsToDelete = _context.Admins
+            .Where(u => u.Email == adminToDelete.Email);
+
+            _context.Admins.RemoveRange(adminsToDelete);
         }
         public async Task<bool> SaveChangesAsync()
         {

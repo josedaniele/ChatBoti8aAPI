@@ -25,7 +25,7 @@ namespace ChatBotAcaciaAPI.Controllers
         {
             try
             {
-                User user = _adminService.GetAdminByEmail(email);
+                AdminPublicDto? user = _adminService.GetAdminByEmail(email);
                 if (user == null)
                 {
                     return NotFound("Admin no encontrado");
@@ -43,7 +43,7 @@ namespace ChatBotAcaciaAPI.Controllers
         {
             try
             {
-                List<Admin> admins = _adminService.GetAllAdmins();
+                List<AdminPublicDto> admins = _adminService.GetAllAdmins();
                 return Ok(admins);
             }
             catch (Exception ex)
@@ -59,14 +59,14 @@ namespace ChatBotAcaciaAPI.Controllers
                 {
                     return BadRequest("La solicitud no puede ser nula");
                 }
-                UserPublicDto userInUse = await _userService.GetUserByEmail(userDto.Email);
+                UserPublicDto? userInUse = await _userService.GetUserByEmail(userDto.Email);
                 if(userInUse != null)
                 {
                 return Conflict("Este email ya esta en uso");
                 }
-                Admin createdAdmin = _adminService.CreateAdmin(userDto);
+                AdminPublicDto createdAdmin = _adminService.CreateAdmin(userDto);
                 await _adminService.SaveChangesAsync();
-            return CreatedAtRoute(nameof(GetAdminByEmail), new { email = userDto.Email }, userDto);
+            return CreatedAtRoute(nameof(GetAdminByEmail), new { email = createdAdmin.Email }, createdAdmin);
         }
         [HttpPut]
         public async Task<IActionResult> EditAdmin(EditUserDto adminEdited, string emailAdmin)
@@ -75,7 +75,7 @@ namespace ChatBotAcaciaAPI.Controllers
             {
                 return BadRequest();
             }
-                Admin adminEdit= _adminService.EditAdmin(adminEdited, emailAdmin);
+                UserPublicDto? adminEdit= _adminService.EditAdmin(adminEdited, emailAdmin);
                 if(adminEdit == null)
                 {
                     return NotFound($"El admin con correo electrónico '{emailAdmin}' no se encontró.");
@@ -86,12 +86,12 @@ namespace ChatBotAcaciaAPI.Controllers
         [HttpDelete("{adminEmail}")]
         public async Task<IActionResult> DeleteUser(string adminEmail)
         {
-                var adminToDelete = _adminService.GetAdminByEmail(adminEmail);
+                AdminPublicDto? adminToDelete = _adminService.GetAdminByEmail(adminEmail);
                 if (adminToDelete == null)
                 {
                     return NotFound("Admin inexistente");
                 }
-                _adminService.DeleteAdmin((Admin) adminToDelete);
+                _adminService.DeleteAdmin((AdminPublicDto) adminToDelete);
                 await _adminService.SaveChangesAsync();
                 return NoContent();
         }
