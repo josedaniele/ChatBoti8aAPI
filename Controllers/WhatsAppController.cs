@@ -35,14 +35,16 @@ public class WhatsAppController : ControllerBase
         {
             return Unauthorized();
         }
-        WspUser? user = await _wspUserService.GetUserByPhoneNumber(WaId);
+        WspUserPublicDto? user = await _wspUserService.GetUserByPhoneNumber(WaId);
+
+        var twiml = new MessagingResponse();
         if (user == null)
         {
-            return NotFound();
+            twiml.Message("Usuario no registrado, por favor hablar con el administrador");
+            return Content(twiml.ToString(), "application/xml");
         }
         var response = await _queryService.AnswerUserQueryAsync(WaId, user.EnterpriseId, Body);
 
-        var twiml = new MessagingResponse();
         twiml.Message(response);
 
         return Content(twiml.ToString(), "application/xml");

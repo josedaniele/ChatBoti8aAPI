@@ -17,24 +17,33 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             _context = context;
             _mapper = mapper;
         }
-        public async Task<WspUser?> GetUserByPhoneNumber(string phoneNumber)
+        public async Task<WspUserPublicDto?> GetUserByPhoneNumber(string phoneNumber)
         {
-            return await _context.WspUsers
+            WspUser? wspUser = await _context.WspUsers
+                .Include(u=>u.Enterprise)
                 .FirstOrDefaultAsync(u => u.PhoneNumber == phoneNumber);
+            
+            if (wspUser == null) return null;
+
+            return _mapper.From(wspUser).AdaptToType<WspUserPublicDto>();
         }
-        public async Task<WspUser> CreateUser(WspUserDto userDto)
+        public async Task<WspUserPublicDto> CreateUser(WspUserDto userDto)
         {
             WspUser? userEntity = _mapper.From(userDto).AdaptToType<WspUser>();
             _context.WspUsers.Add(userEntity);
+
             await _context.SaveChangesAsync();
-            return userEntity;
+            return _mapper.From(userEntity).AdaptToType<WspUserPublicDto>();
         }
-        public async Task DeleteWspUser(WspUser wspUserToDelete)
+        public async Task DeleteWspUser(WspUserPublicDto wspUserToDelete)
         {
             if (wspUserToDelete == null)
             {
                 throw new ArgumentNullException(nameof(wspUserToDelete));
             }
+            var wspUsersToDelete = _context.WspUsers
+                .Where(u => u.PhoneNumber == wspUserToDelete.PhoneNumber);
+
             _context.Remove(wspUserToDelete);
             await _context.SaveChangesAsync();
         }

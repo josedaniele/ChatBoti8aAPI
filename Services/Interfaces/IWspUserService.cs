@@ -5,8 +5,8 @@ namespace ChatBotAcaciaAPI.Services.Interfaces
 {
     public interface IWspUserService
     {
-        Task<WspUser?> GetUserByPhoneNumber(string phoneNumber);
-        Task<WspUser> CreateUser(WspUserDto dto);
-        Task DeleteWspUser(WspUser wspUserToDelete);
+        Task<WspUserPublicDto?> GetUserByPhoneNumber(string phoneNumber);
+        Task<WspUserPublicDto> CreateUser(WspUserDto dto);
+        Task DeleteWspUser(WspUserPublicDto wspUserToDelete);
     }
 }
