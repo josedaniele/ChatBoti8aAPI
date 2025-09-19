@@ -1,6 +1,4 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
-using ChatBotAcaciaAPI.Data.Models;
-using ChatBotAcaciaAPI.Services.Implementations;
+﻿using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +18,31 @@ namespace ChatBotAcaciaAPI.Controllers
         {
             _wspUserService = wspUserService;
             _adminService = adminService;
+        }
+
+        [HttpGet("{phoneNumber}", Name = nameof(GetUserByPhoneNumber))]
+        public async Task<IActionResult> GetUserByPhoneNumber(string phoneNumber)
+        {
+            WspUserPublicDto? user = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
+            if (user == null) return NotFound("Usuario no encontrado");
+            return Ok(user);
+        }
+        [HttpGet]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            List<WspUserPublicDto> users = await _wspUserService.GetAllUsers();
+            return Ok(users);
+        }
+
+        [HttpGet("by-enterprise")]
+        public async Task<IActionResult> GetAllUsersByEnterprise()
+        {
+            var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            string? email = emailClaim?.Value;
+            if (email == null) return Unauthorized("No se pudo obtener el email del administrador.");
+            Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+            List<WspUserPublicDto> users = await _wspUserService.GetAllUsersByEnterprise(enterpriseId);
+            return Ok(users);
         }
 
         [HttpPost]
@@ -46,13 +69,31 @@ namespace ChatBotAcaciaAPI.Controllers
             return CreatedAtRoute(nameof(GetUserByPhoneNumber), new { phoneNumber = user.PhoneNumber }, user);
         }
 
-        [HttpGet("{phoneNumber}", Name = nameof(GetUserByPhoneNumber))]
-        public async Task<IActionResult> GetUserByPhoneNumber(string phoneNumber)
+        [HttpDelete]
+        public async Task<IActionResult> DeleteUser(string phoneNumber)
         {
-            WspUserPublicDto? user = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
-            if (user == null) return NotFound("Usuario no encontrado");
-            return Ok(user);
+            try
+            {
+                var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+                string? email = emailClaim?.Value;
+                if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
+
+                Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+                WspUserPublicDto wspUserToDelete = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
+                
+                if (wspUserToDelete == null) return NotFound("Usuario no encontrado");
+
+                if (wspUserToDelete.EnterpriseId != enterpriseId) return Unauthorized();   
+     
+                await _wspUserService.DeleteWspUser(phoneNumber);
+                return NoContent();
+            }
+            catch( KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
+
 
     }
 }

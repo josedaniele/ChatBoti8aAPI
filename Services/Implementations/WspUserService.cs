@@ -27,6 +27,35 @@ namespace ChatBotAcaciaAPI.Services.Implementations
 
             return _mapper.From(wspUser).AdaptToType<WspUserPublicDto>();
         }
+        public async Task<List<WspUserPublicDto>> GetAllUsers()
+        {
+            try
+            {
+                List<WspUser> wspUsers = await _context.WspUsers
+                    .Include(u => u.Enterprise)
+                    .ToListAsync();
+                return _mapper.From(wspUsers).AdaptToType<List<WspUserPublicDto>>();
+            }
+            catch(Exception ex)
+            {
+                throw new Exception($"Error al obtener los usuarios: {ex.Message}", ex);
+            }
+        }
+        public async Task<List<WspUserPublicDto>> GetAllUsersByEnterprise(Guid enterpriseId)
+        {
+            try
+            {
+                List<WspUser> wspUsers = await _context.WspUsers
+                    .Where(u => u.EnterpriseId == enterpriseId)
+                    .Include(u => u.Enterprise)
+                    .ToListAsync();
+                return _mapper.From(wspUsers).AdaptToType<List<WspUserPublicDto>>();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al obtener los usuarios: {ex.Message}", ex);
+            }
+        }
         public async Task<WspUserPublicDto> CreateUser(WspUserDto userDto, Guid enterpriseId)
         {
             WspUser? userEntity = _mapper.From(userDto).AdaptToType<WspUser>();
@@ -37,14 +66,10 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             await _context.SaveChangesAsync();
             return _mapper.From(userEntity).AdaptToType<WspUserPublicDto>();
         }
-        public async Task DeleteWspUser(WspUserPublicDto wspUserToDelete)
+        public async Task DeleteWspUser(string phoneNumber)
         {
-            if (wspUserToDelete == null)
-            {
-                throw new ArgumentNullException(nameof(wspUserToDelete));
-            }
-            var wspUsersToDelete = _context.WspUsers
-                .Where(u => u.PhoneNumber == wspUserToDelete.PhoneNumber);
+            WspUser wspUserToDelete = _context.WspUsers
+                .FirstOrDefault(u => u.PhoneNumber == phoneNumber);
 
             _context.Remove(wspUserToDelete);
             await _context.SaveChangesAsync();
