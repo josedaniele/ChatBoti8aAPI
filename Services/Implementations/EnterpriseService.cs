@@ -30,17 +30,25 @@ namespace ChatBotAcaciaAPI.Services.Implementations
                 throw new Exception($"Error al obtener la empresa con CUIT {taxID}: {ex.Message}", ex);
             }
         }
-        public async Task<Guid?> GetEnterpriseById(Guid id)
+        public async Task<Guid> GetEnterpriseById(Guid id)
+        {
+            Enterprise? enterprise = await _context.Enterprises.FirstOrDefaultAsync(e => e.Id == id);
+            if (enterprise == null)
+            {
+                throw new KeyNotFoundException($"No se encontró la empresa con ID {id}");
+            }
+            return enterprise.Id;
+        }
+
+        public async Task<List<Enterprise>> GetAllEnterprises()
         {
             try
             {
-                Enterprise? enterprise = await _context.Enterprises.FirstOrDefaultAsync(e => e.Id == id);
-                if (enterprise == null) return null; 
-                return enterprise.Id;
+                return await _context.Enterprises.ToListAsync();
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error al obtener la empresa con ID {id}: {ex.Message}", ex);
+                throw new Exception($"Error al obtener las empresas: {ex.Message}", ex);
             }
         }
         public async Task<Enterprise> CreateEnterprise(EnterpriseDto enterpriseDto)
@@ -50,6 +58,35 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             await _qdrantService.CreateCollectionAsync(enterprise.Id, 3072);
             await _context.SaveChangesAsync();
             return enterprise;
+        }
+
+        public async Task<Enterprise> EditEnterprise(EnterpriseDto enterpriseDto, Enterprise enterpriseToEdit)
+        {
+            try
+            {
+                Enterprise enterpriseEdited = _mapper.From(enterpriseDto).AdaptTo(enterpriseToEdit);
+                _context.Enterprises.Update(enterpriseEdited);
+                await _context.SaveChangesAsync();
+
+                return enterpriseEdited;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al editar la empresa {enterpriseToEdit.Name}: {ex.Message}", ex);
+            }
+        }
+        public async Task DeleteEnterprise(Guid enterpriseId)
+        {
+            try
+            {
+                Enterprise enterpriseToDelete = await _context.Enterprises.FirstOrDefaultAsync(e => e.Id == enterpriseId);
+                _context.Enterprises.Remove(enterpriseToDelete);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al eliminar la empresa con ID {enterpriseId}: {ex.Message}", ex);
+            }
         }
     }
 }
