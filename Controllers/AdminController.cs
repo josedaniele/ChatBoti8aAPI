@@ -57,26 +57,31 @@ namespace ChatBotAcaciaAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAdmin([FromBody] AdminDto adminDto)
         {
-            if (adminDto == null)
+            try
             {
-                return BadRequest("La solicitud no puede ser nula");
-            }
-            UserPublicDto? userInUse = await _userService.GetUserByEmail(adminDto.Email);
+                if (adminDto == null)
+                {
+                    return BadRequest("La solicitud no puede ser nula");
+                }
+                UserPublicDto? userInUse = await _userService.GetUserByEmail(adminDto.Email);
             
-            if(userInUse != null)
+                if(userInUse != null)
+                {
+                    return Conflict("Este email ya esta en uso");
+                }
+            
+                Guid existingEnterpriseId = await _enterpriseService.GetEnterpriseById(adminDto.EnterpriseId);
+            
+                AdminPublicDto createdAdmin = _adminService.CreateAdmin(adminDto);
+
+                await _adminService.SaveChangesAsync();
+            
+                return CreatedAtRoute(nameof(GetAdminByEmail), new { email = createdAdmin.Email }, createdAdmin);
+            }
+            catch (KeyNotFoundException ex)
             {
-                return Conflict("Este email ya esta en uso");
+                return NotFound(ex.Message);
             }
-            
-            Guid? existingEnterpriseId = await _enterpriseService.GetEnterpriseById(adminDto.EnterpriseId);
-            if (existingEnterpriseId == null)
-            {
-                return BadRequest("La empresa seleccionada no existe.");
-            }
-            AdminPublicDto createdAdmin = _adminService.CreateAdmin(adminDto);
-            await _adminService.SaveChangesAsync();
-            
-            return CreatedAtRoute(nameof(GetAdminByEmail), new { email = createdAdmin.Email }, createdAdmin);
         }
         [HttpPut]
         public async Task<IActionResult> EditAdmin(EditUserDto adminEdited, string emailAdmin)
@@ -91,7 +96,7 @@ namespace ChatBotAcaciaAPI.Controllers
                     return NotFound($"El admin con correo electrónico '{emailAdmin}' no se encontró.");
             }
                 await _adminService.SaveChangesAsync();
-                return Ok(adminEdited);
+                return Ok(adminEdit);
         }
         [HttpDelete("{adminEmail}")]
         public async Task<IActionResult> DeleteUser(string adminEmail)

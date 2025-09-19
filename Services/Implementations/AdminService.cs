@@ -88,9 +88,9 @@ namespace ChatBotAcaciaAPI.Services.Implementations
                 throw new ArgumentNullException(nameof(adminToDelete));
             }
             var adminsToDelete = _context.Admins
-            .Where(u => u.Email == adminToDelete.Email);
+            .FirstOrDefault(u => u.Email == adminToDelete.Email);
 
-            _context.Admins.RemoveRange(adminsToDelete);
+            _context.Admins.Remove(adminsToDelete);
         }
         public async Task<bool> SaveChangesAsync()
         {
