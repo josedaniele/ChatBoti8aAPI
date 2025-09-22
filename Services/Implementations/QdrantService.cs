@@ -1,4 +1,5 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
+﻿using ChatBotAcaciaAPI.Configuration;
+using ChatBotAcaciaAPI.Data.Entities;
 using ChatBotAcaciaAPI.Services.Interfaces;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
@@ -7,9 +8,12 @@ public class QdrantService: IQdrantService
 {
     private readonly QdrantClient _client;
 
-    public QdrantService(string url = "http://localhost:6334")
+    public QdrantService(IConfiguration config)
     {
-        _client = new QdrantClient(new Uri(url));
+        var qdrantSettings = config.GetSection("Qdrant").Get<QdrantSettings>()
+                      ?? throw new Exception("No se encontró la configuración de Qdrant.");
+
+        _client = new QdrantClient(new Uri(qdrantSettings.Url), apiKey: qdrantSettings.ApiKey);
     }
 
     public async Task CreateCollectionAsync(Guid enterpriseId ,int vectorSize = 3072)

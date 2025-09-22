@@ -1,4 +1,5 @@
 using Azure;
+using ChatBotAcaciaAPI.Configuration;
 using ChatBotAcaciaAPI.Data.Profiles;
 using ChatBotAcaciaAPI.DBContext;
 using ChatBotAcaciaAPI.Services.Implementations;
@@ -15,16 +16,40 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Bind Authentication
-builder.Configuration["Authentication:SecretForKey"] = Environment.GetEnvironmentVariable("SECRET_FOR_KEY");
-builder.Configuration["Twilio:AuthToken"] = Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN");
-builder.Configuration["Twilio:AccountSid"] = Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID");
+builder.Services.Configure<AuthenticationSettings>(builder.Configuration.GetSection("Authentication"));
+builder.Services.Configure<TwilioSettings>(builder.Configuration.GetSection("Twilio"));
+builder.Services.Configure<OpenAISettings>(builder.Configuration.GetSection("OpenAI"));
+builder.Services.Configure<QdrantSettings>(builder.Configuration.GetSection("Qdrant"));
 
-// Bind Connection String
+// Overwrite from environment variables
+builder.Configuration["Authentication:SecretForKey"] =
+    Environment.GetEnvironmentVariable("SECRET_FOR_KEY") ?? builder.Configuration["Authentication:SecretForKey"];
+
+builder.Configuration["Twilio:AuthToken"] =
+    Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN") ?? builder.Configuration["Twilio:AuthToken"];
+builder.Configuration["Twilio:AccountSid"] =
+    Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID") ?? builder.Configuration["Twilio:AccountSid"];
+
 builder.Configuration["ConnectionStrings:ChatBotAcaciaConnectionString"] =
-    Environment.GetEnvironmentVariable("CHATBOT_CONNECTION_STRING");
+    Environment.GetEnvironmentVariable("CHATBOT_CONNECTION_STRING") ?? builder.Configuration.GetConnectionString("ChatBotAcaciaConnectionString");
+
+builder.Configuration["OpenAI:Endpoint"] =
+    Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? builder.Configuration["OpenAI:Endpoint"];
+builder.Configuration["OpenAI:ApiKey"] =
+    Environment.GetEnvironmentVariable("AZURE_OPENAI_KEY") ?? builder.Configuration["OpenAI:ApiKey"];
+builder.Configuration["OpenAI:EmbeddingDeployment"] =
+    Environment.GetEnvironmentVariable("AZURE_OPENAI_EMBEDDING_DEPLOYMENT") ?? builder.Configuration["OpenAI:EmbeddingDeployment"];
+builder.Configuration["OpenAI:GptDeployment"] =
+    Environment.GetEnvironmentVariable("AZURE_OPENAI_GPT_DEPLOYMENT") ?? builder.Configuration["OpenAI:GptDeployment"];
+
+builder.Configuration["Qdrant:ApiKey"] =
+    Environment.GetEnvironmentVariable("QDRANT_API_KEY") ?? builder.Configuration["Qdrant:ApiKey"];
+builder.Configuration["Qdrant:Url"] =
+    Environment.GetEnvironmentVariable("QDRANT_URL") ?? builder.Configuration["Qdrant:Url"];
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(setupAction =>
 {
     setupAction.AddSecurityDefinition("ChatBotAcaciaAPIBearerAuth", new OpenApiSecurityScheme
@@ -48,11 +73,8 @@ builder.Services.AddSwaggerGen(setupAction =>
         }
     });
 });
-
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// DB context
 var connectionString = builder.Configuration.GetConnectionString("ChatBotAcaciaConnectionString");
-
 builder.Services.AddDbContextPool<SystemContext>(options =>
 {
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
@@ -64,7 +86,8 @@ builder.Services.AddDbContextPool<SystemContext>(options =>
         options.EnableDetailedErrors();
     }
 });
-
+// JWT Authentication
+var authSettings = builder.Configuration.GetSection("Authentication").Get<AuthenticationSettings>();
 builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer(options =>
     {
@@ -73,48 +96,29 @@ builder.Services.AddAuthentication("Bearer")
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Authentication:Issuer"],
-            ValidAudience = builder.Configuration["Authentication:Audience"],
+            ValidIssuer = authSettings.Issuer,
+            ValidAudience = authSettings.Audience,
             IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
-                Encoding.ASCII.GetBytes(builder.Configuration["Authentication:SecretForKey"]))
+                Encoding.ASCII.GetBytes(authSettings.SecretForKey))
         };
     });
 
 // Configure OpenAI Client for Azure OpenAI
-var azureEndpoint = Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT");
-var azureApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_KEY");
-var embeddingDeployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_EMBEDDING_DEPLOYMENT");
-var gptDeployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_GPT_DEPLOYMENT");
+var openAISettings = builder.Configuration.GetSection("OpenAI").Get<OpenAISettings>();
 
-if (string.IsNullOrEmpty(azureEndpoint))
-    throw new Exception("No se encontró la variable de entorno AZURE_OPENAI_ENDPOINT");
+var openAIOptions = new OpenAIClientOptions { Endpoint = new Uri(openAISettings.Endpoint) };
+var credential = new AzureKeyCredential(openAISettings.ApiKey);
 
-var openAIOptions = new OpenAIClientOptions()
-{
-    Endpoint = new Uri(azureEndpoint)
-};
-var credential = new AzureKeyCredential(azureApiKey);
+builder.Services.AddSingleton<EmbeddingClient>(_ =>
+    new EmbeddingClient(model: openAISettings.EmbeddingDeployment, credential: credential, options: openAIOptions));
 
-builder.Services.AddSingleton<EmbeddingClient>(sp =>
-{
-    return new EmbeddingClient(
-        model: embeddingDeployment,
-        credential: credential,
-        options: openAIOptions
-    );
-});
-builder.Services.AddSingleton<ChatClient>(sp =>
-{
-    return new ChatClient(
-        model: gptDeployment,
-        credential: credential,
-        options: openAIOptions
-    );
-});
+builder.Services.AddSingleton<ChatClient>(_ =>
+    new ChatClient(model: openAISettings.GptDeployment, credential: credential, options: openAIOptions));
 
 AdminMappingConfig.RegisterMappings();
 builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
+
 builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
 builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 builder.Services.AddSingleton<IQdrantService, QdrantService>();
