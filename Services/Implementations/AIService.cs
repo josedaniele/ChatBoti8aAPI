@@ -18,7 +18,7 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             _chatClient = chatClient;
         }
 
-        public async Task<string> GetResponseAsync(string AccountSid, string userMessage)
+        public async Task<string> GetResponseAsync(string AccountSid, string userMessage, string systemInstructions)
         {
             var history = _userHistories.GetOrAdd(AccountSid, _ => new List<ChatMessage>());
             
@@ -26,8 +26,13 @@ namespace ChatBotAcaciaAPI.Services.Implementations
             
             if (history.Count > _maxHistoryMessages)
                 history.RemoveAt(0);
+            var messages = new List<ChatMessage>
+            {
+                new SystemChatMessage(systemInstructions)
+            };
+            messages.AddRange(history.ToArray());
 
-            ChatCompletion completion = await _chatClient.CompleteChatAsync(history.ToArray());
+            ChatCompletion completion = await _chatClient.CompleteChatAsync(messages.ToArray());
             var botMessage = completion.Content.FirstOrDefault()?.Text ?? "No response"; ;
 
             history.Add(new AssistantChatMessage(botMessage));

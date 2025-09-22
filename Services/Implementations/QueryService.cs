@@ -24,19 +24,33 @@ public class QueryService : IQueryService
 
         var similarPoints = await _qdrantService.SearchAsync(collectionName,questionEmbedding, topK: 5);
 
-        // 3. Recuperar el contenido relevante de los PDFs (asumiendo que está en el payload)
-        var context = string.Join("\n\n", similarPoints.Select(p =>
+        var generalContext = new List<string>();
+        var userContext = new List<string>();
+        foreach (var p in similarPoints)
         {
-            var sectionTitle = p.Payload.TryGetValue("section", out var t) ? t.StringValue : "General";
             var snippet = p.Payload.TryGetValue("textSnippet", out var s) ? s.StringValue : string.Empty;
-            return $"Sección: {sectionTitle}\n{snippet}";
-        }));
+            var sectionTitle = p.Payload.TryGetValue("section", out var t) ? t.StringValue : "General";
 
-        var prompt = $"Se muestran las secciones relevantes del documento:\n\n{context}\n\n" +
-             $"La conversación previa con el usuario debe ser tenida en cuenta para esta respuesta.\n" +
-             $"Si el usuario pide informacion o pregunta algo respondele sin inventar información. Usuario:\n{question}";
+            var containsAnyWaId = snippet.Contains("WaId:");
 
-        var response = await _aiService.GetResponseAsync(WaId , prompt);
+            if (containsAnyWaId)
+            {
+                if (snippet.Contains(WaId))
+                    userContext.Add($"Sección: {sectionTitle}\n{snippet}");            }
+            else
+            {
+                generalContext.Add($"Sección: {sectionTitle}\n{snippet}");
+            }
+        }
+        // 3. Recuperar el contenido relevante de los PDFs (asumiendo que está en el payload)
+
+        var userPrompt = $"Información general:\n{string.Join("\n\n", generalContext)}\n\n" +
+                     $"Información específica para el usuario {WaId}:\n{string.Join("\n\n", userContext)}\n\n" +
+                     $"Pregunta del usuario:\n{question}";
+        var systemInstrucions = "Eres un asistente seguro. " +
+        "Siempre usa la información general y la información privada solo del usuario correspondiente. " +
+        "No inventes información y no compartas datos de otros usuarios.";
+        var response = await _aiService.GetResponseAsync(WaId , userPrompt, systemInstrucions);
 
         return response;
     }
