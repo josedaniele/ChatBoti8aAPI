@@ -68,6 +68,27 @@ namespace ChatBotAcaciaAPI.Controllers
             WspUserPublicDto user = await _wspUserService.CreateUser(userDto,enterpriseId);
             return CreatedAtRoute(nameof(GetUserByPhoneNumber), new { phoneNumber = user.PhoneNumber }, user);
         }
+        [HttpPut]
+        public async Task<IActionResult> EditUser([FromBody] WspUserDto userDto)
+        {
+            if (userDto == null)
+            {
+                return BadRequest("La solicitud no puede ser nula");
+            }
+
+            var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            string? email = emailClaim?.Value;
+            if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
+
+            Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+            WspUserPublicDto? wspUserToUpdate = await _wspUserService.GetUserByPhoneNumber(userDto.PhoneNumber);
+                
+            if (wspUserToUpdate == null) return NotFound("Usuario no encontrado");
+            if (wspUserToUpdate.EnterpriseId != enterpriseId) return Unauthorized();   
+     
+            WspUserPublicDto updatedUser = await _wspUserService.EditWspUser(userDto);
+            return Ok(updatedUser);
+        }
 
         [HttpDelete]
         public async Task<IActionResult> DeleteUser(string phoneNumber)

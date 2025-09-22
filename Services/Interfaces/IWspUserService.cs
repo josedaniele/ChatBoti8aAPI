@@ -9,6 +9,7 @@ namespace ChatBotAcaciaAPI.Services.Interfaces
         Task<List<WspUserPublicDto>> GetAllUsers();
         Task<List<WspUserPublicDto>> GetAllUsersByEnterprise(Guid userId);
         Task<WspUserPublicDto> CreateUser(WspUserDto dto, Guid enterpriseId);
+        Task<WspUserPublicDto?> EditWspUser(WspUserDto dto);
         Task DeleteWspUser(string phoneNumber);
     }
 }

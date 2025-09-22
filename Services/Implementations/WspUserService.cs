@@ -2,6 +2,7 @@
 using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.DBContext;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using DocumentFormat.OpenXml.Spreadsheet;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -65,6 +66,17 @@ namespace ChatBotAcaciaAPI.Services.Implementations
 
             await _context.SaveChangesAsync();
             return _mapper.From(userEntity).AdaptToType<WspUserPublicDto>();
+        }
+        public async Task<WspUserPublicDto?> EditWspUser(WspUserDto wspUserDto)
+        {
+            WspUser? wspUserToEdit = _context.WspUsers.SingleOrDefault(u => u.PhoneNumber == wspUserDto.PhoneNumber );
+
+            if (wspUserToEdit == null) return null;
+
+            WspUser wspUserEdited = _mapper.From(wspUserDto).AdaptTo(wspUserToEdit);
+            _context.WspUsers.Update(wspUserEdited);
+            await _context.SaveChangesAsync();
+            return _mapper.From(wspUserEdited).AdaptToType<WspUserPublicDto>();
         }
         public async Task DeleteWspUser(string phoneNumber)
         {
