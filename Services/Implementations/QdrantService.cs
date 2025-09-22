@@ -42,7 +42,7 @@ public class QdrantService: IQdrantService
             Vectors = vector
         };
 
-        // Convertir metadata → Value
+        // Convertir metadata -> Value
         foreach (var kv in metadata)
         {
             point.Payload.Add(kv.Key, ToGrpcValue(kv.Value));
@@ -65,44 +65,35 @@ public class QdrantService: IQdrantService
 
     public async Task DeleteByFileNameAsync(string collectionName, string filenameToDelete)
     {
-        try
+        var filter = new Filter();
+        filter.Must.Add(new Condition
         {
-            var filter = new Filter();
-            filter.Must.Add(new Condition
+            Field = new FieldCondition
             {
-                Field = new FieldCondition
+                Key = "fileName",
+                Match = new Match
                 {
-                    Key = "filename",
-                    Match = new Match
-                    {
-                        Text = filenameToDelete
-                    }
+                    Text = filenameToDelete
                 }
-            });
-
-            var countResult = await _client.CountAsync(
-                collectionName: collectionName,
-                filter: filter,
-                exact: true
-            );
-
-            if (countResult == 0)
-            {
-                Console.WriteLine($"El archivo '{filenameToDelete}' no se encuentra en la DB");
             }
-            else
-            {
-                await _client.DeleteAsync(
-                    collectionName: collectionName,
-                    filter: filter
-                );
+        });
 
-                Console.WriteLine($"Se eliminaron {countResult} vectores del archivo '{filenameToDelete}'");
-            }
-        }
-        catch (Exception ex)
+        var countResult = await _client.CountAsync(
+            collectionName: collectionName,
+            filter: filter,
+            exact: true
+        );
+
+        if (countResult == 0)
         {
-            Console.WriteLine($"Error deleting embeddings for {filenameToDelete} in {collectionName}: {ex.Message}");
+            throw new KeyNotFoundException($"El archivo '{filenameToDelete}' no se encuentra en la DB");
+        }
+        else
+        {
+            await _client.DeleteAsync(
+                collectionName: collectionName,
+                filter: filter
+            );
         }
     }
 

@@ -2,7 +2,7 @@
 {
     public interface IFileStorageService
     {
-        Task DeleteFileAsync(Guid enterpriseId, string filePath);
+        Task DeleteFileAsync(Guid enterpriseId, string fileName);
         Task ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId);
     }
 }

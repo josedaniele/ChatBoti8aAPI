@@ -10,12 +10,12 @@ namespace ChatBotAcaciaAPI.Controllers
     [Authorize(Roles = "Admin")]
     [Route("api/[controller]")]
     [ApiController]
-    public class UploadController : ControllerBase
+    public class FilesController : ControllerBase
     {
         private readonly IFileStorageService _fileStorageService;
         private readonly IAdminService _adminService;
 
-        public UploadController(IFileStorageService fileStorageService, IAdminService adminService)
+        public FilesController(IFileStorageService fileStorageService, IAdminService adminService)
         {
             _fileStorageService = fileStorageService;
             _adminService = adminService;
@@ -38,6 +38,32 @@ namespace ChatBotAcaciaAPI.Controllers
                 var enterpriseId = _adminService.GetEnterpriseByEmail(email);
                 await _fileStorageService.ProcessFilesAsync(model.Files, enterpriseId);
                 return Ok(new { Message = "Todos los archivos fueron procesados y embeddings guardados." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error: {ex.Message}");
+            }
+        }
+        [HttpDelete()]
+        public async Task<IActionResult> DeleteFile([FromForm] string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return BadRequest("El nombre del archivo es requerido.");
+            try
+            {
+              var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+              string? email = emailClaim?.Value;
+              if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
+
+              Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+
+              await _fileStorageService.DeleteFileAsync(enterpriseId, fileName);
+
+              return Ok(new { Message = $"Archivo {fileName} y sus embeddings fueron eliminados." });
+            }
+            catch(KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
             }
             catch (Exception ex)
             {
