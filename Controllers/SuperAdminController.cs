@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ChatBotAcaciaAPI.Data.Entities;
+﻿using ChatBotAcaciaAPI.Data.Entities;
 using ChatBotAcaciaAPI.Data.Models;
 using ChatBotAcaciaAPI.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ChatBotAcaciaAPI.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     [Route("api/[controller]")]
     [ApiController]
     public class SuperAdminController : ControllerBase
@@ -82,7 +84,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 return Ok(superAdminEdited);
         }
         [HttpDelete("{superAdminEmail}")]
-        public async Task<IActionResult> DeleteUser(string superAdminEmail)
+        public async Task<IActionResult> DeleteSuperAdmin(string superAdminEmail)
         {
                 UserPublicDto superAdminToDelete = _superAdminService.GetSuperAdminByEmail(superAdminEmail);
                 if (superAdminToDelete == null)

@@ -6,7 +6,6 @@ using System.Security.Claims;
 
 namespace ChatBotAcaciaAPI.Controllers
 {
-    [Authorize(Roles = "Admin,SuperAdmin")]
     [Route("api/[controller]")]
     [ApiController]
     public class WspUserController: ControllerBase
@@ -27,13 +26,14 @@ namespace ChatBotAcaciaAPI.Controllers
             if (user == null) return NotFound("Usuario no encontrado");
             return Ok(user);
         }
+        [Authorize(Roles = "SuperAdmin")]
         [HttpGet]
         public async Task<IActionResult> GetAllUsers()
         {
             List<WspUserPublicDto> users = await _wspUserService.GetAllUsers();
             return Ok(users);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpGet("by-enterprise")]
         public async Task<IActionResult> GetAllUsersByEnterprise()
         {
@@ -44,7 +44,7 @@ namespace ChatBotAcaciaAPI.Controllers
             List<WspUserPublicDto> users = await _wspUserService.GetAllUsersByEnterprise(enterpriseId);
             return Ok(users);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateUser([FromBody] WspUserDto userDto)
         {
@@ -68,6 +68,7 @@ namespace ChatBotAcaciaAPI.Controllers
             WspUserPublicDto user = await _wspUserService.CreateUser(userDto,enterpriseId);
             return CreatedAtRoute(nameof(GetUserByPhoneNumber), new { phoneNumber = user.PhoneNumber }, user);
         }
+        [Authorize (Roles = "Admin")]
         [HttpPut]
         public async Task<IActionResult> EditUser([FromBody] WspUserDto userDto)
         {
@@ -89,7 +90,7 @@ namespace ChatBotAcaciaAPI.Controllers
             WspUserPublicDto updatedUser = await _wspUserService.EditWspUser(userDto);
             return Ok(updatedUser);
         }
-
+        [Authorize (Roles = "Admin")]
         [HttpDelete]
         public async Task<IActionResult> DeleteUser(string phoneNumber)
         {

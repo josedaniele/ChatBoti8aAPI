@@ -99,7 +99,7 @@ namespace ChatBotAcaciaAPI.Controllers
                 return Ok(adminEdit);
         }
         [HttpDelete("{adminEmail}")]
-        public async Task<IActionResult> DeleteUser(string adminEmail)
+        public async Task<IActionResult> DeleteAdmin(string adminEmail)
         {
                 AdminPublicDto? adminToDelete = _adminService.GetAdminByEmail(adminEmail);
                 if (adminToDelete == null)
