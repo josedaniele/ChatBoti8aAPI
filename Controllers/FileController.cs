@@ -10,12 +10,12 @@ namespace ChatBotAcaciaAPI.Controllers
     [Authorize(Roles = "Admin")]
     [Route("api/[controller]")]
     [ApiController]
-    public class FilesController : ControllerBase
+    public class FileController : ControllerBase
     {
         private readonly IFileStorageService _fileStorageService;
         private readonly IAdminService _adminService;
 
-        public FilesController(IFileStorageService fileStorageService, IAdminService adminService)
+        public FileController(IFileStorageService fileStorageService, IAdminService adminService)
         {
             _fileStorageService = fileStorageService;
             _adminService = adminService;
