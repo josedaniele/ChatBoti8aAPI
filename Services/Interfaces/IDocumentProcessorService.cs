@@ -3,6 +3,6 @@
     public interface IDocumentProcessorService
     {
         Dictionary<string, string> GetDocumentSections(Stream fileStream, string extension);
-        Dictionary<string, string> GetExcelSections(Stream fileStream);
+        Dictionary<string, List<string>> GetExcelSections(Stream fileStream);
     }
 }

@@ -23,49 +23,81 @@ namespace ChatBotAcaciaAPI.Services.Implementations
 
             await _qdrantService.DeleteByFileNameAsync(collectionName, fileName);
         }
+        
         public async Task ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId)
         {
 
             var collectionName = $"enterprise_{enterpriseId}";
+            await _qdrantService.CreateCollectionAsync(enterpriseId, 3072);
 
             foreach (var file in files)
             {
                 if (file.Length == 0) continue;
 
                 var extension = Path.GetExtension(file.FileName).ToLower();
-                Dictionary<string, string> sections;
-                using (var stream = file.OpenReadStream())
+
+                if (extension == ".xlsx")
                 {
-                    if (Path.GetExtension(file.FileName).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+                    Dictionary<string, List<string>> sections;
+                    using (var stream = file.OpenReadStream())
                     {
                         sections = _documentProcessorService.GetExcelSections(stream);
                     }
-                    else
+                    int sectionIndex = 0;
+                    foreach (var section in sections)
+                    {
+                        var (embeddings, chunks) = await _embeddingService.GenerateEmbeddingsForChunksAsync(section.Value);
+                        for (int i = 0; i < embeddings.Count; i++)
+                        {
+                            var vector = embeddings[i];
+                            var metadata = new Dictionary<string, object>
+                            {
+                                { "fileName", file.FileName },
+                                { "section", section.Key },
+                                { "sectionIndex", sectionIndex },
+                                { "rowIndex", i+1 },
+                                { "textSnippet", chunks[i] }
+                            };
+                            await _qdrantService.InsertEmbeddingAsync(collectionName, Guid.NewGuid().ToString(), vector, metadata);
+                        }
+                        sectionIndex++;
+                    }
+                }
+                else
+                {
+                    Dictionary<string, string> sections;
+                    using (var stream = file.OpenReadStream())
                     {
                         sections = _documentProcessorService.GetDocumentSections(stream, extension);
                     }
-                }
-                int sectionIndex = 0;
-                foreach (var section in sections)
-                {
-                    var (embeddings, chunks) = await _embeddingService.GenerateEmbeddingsForChunksAsync(section.Value);
 
-                    for (int i = 0; i < embeddings.Count; i++)
+                    int sectionIndex = 0;
+                    foreach (var section in sections)
                     {
-                        var vector = embeddings[i];
-                        var metadata = new Dictionary<string, object>
-                    {
-                        { "fileName", file.FileName },
-                        { "section", section.Key },
-                        { "sectionIndex", sectionIndex },
-                        { "chunkIndex", i },
-                        { "textSnippet", chunks[i] }
-                    };
+                        var (embeddings, chunks) = await _embeddingService.GenerateEmbeddingsForChunksAsync(section.Value);
 
-                        await _qdrantService.InsertEmbeddingAsync(collectionName, Guid.NewGuid().ToString(), vector, metadata);
+                        for (int i = 0; i < embeddings.Count; i++)
+                        {
+                            var vector = embeddings[i];
+                            var metadata = new Dictionary<string, object>
+                            {
+                                { "fileName", file.FileName },
+                                { "section", section.Key },
+                                { "sectionIndex", sectionIndex },
+                                { "chunkIndex", i },
+                                { "textSnippet", chunks[i] }
+                            };
+
+                            await _qdrantService.InsertEmbeddingAsync(
+                                collectionName,
+                                Guid.NewGuid().ToString(),
+                                vector,
+                                metadata
+                            );
+                        }
+
+                        sectionIndex++;
                     }
-
-                    sectionIndex++;
                 }
             }
         }

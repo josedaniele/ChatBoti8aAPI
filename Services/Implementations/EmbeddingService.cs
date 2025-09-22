@@ -33,6 +33,14 @@ public class EmbeddingService : IEmbeddingService
 
         return (embeddings.ToList(), chunks);
     }
+    public async Task<(List<float[]> Embeddings, List<string> Chunks)> GenerateEmbeddingsForChunksAsync(List<string> rows)
+    {
+        var tasks = rows.Select(row => GenerateEmbeddingAsync(row));
+        var embeddings = await Task.WhenAll(tasks);
+
+        return (embeddings.ToList(), rows);
+    }
+
 
     private IEnumerable<string> SplitTextBySentences(string text, int chunkSize)
     {

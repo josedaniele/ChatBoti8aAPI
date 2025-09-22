@@ -1,7 +1,8 @@
 ﻿using ChatBotAcaciaAPI.Services.Interfaces;
-using System.Text;
-using Tesseract;
 using ClosedXML.Excel;
+using System.Text;
+using System.Text.RegularExpressions;
+using Tesseract;
 using UglyToad.PdfPig;
 
 
@@ -115,30 +116,68 @@ namespace ChatBotAcaciaAPI.Services.Implementations
 
             return sections;
         }
-        public Dictionary<string, string> GetExcelSections(Stream fileStream)
+        public Dictionary<string, List<string>> GetExcelSections(Stream fileStream)
         {
-            var sections = new Dictionary<string, string>();
+            var sections = new Dictionary<string, List<string>>();
             
+            fileStream.Position = 0;
             using var workbook = new XLWorkbook(fileStream);
+
             foreach (var worksheet in workbook.Worksheets)
             {
-                var sb = new StringBuilder();
-                var usedRows = worksheet.RowsUsed();
-                    foreach (var row in worksheet.RowsUsed())
+                var rows = worksheet.RowsUsed()?.ToList();
+                if (rows == null || !rows.Any()) continue;
+
+                var rowsAsChunks = new List<string>();
+
+                var headerCells = rows[0]
+                    .CellsUsed()
+                    .Select(c => new {
+                        Column = c.Address.ColumnNumber,
+                        Header = CleanHeader(c.GetString())
+                    })
+                    .ToList();
+
+                if (!headerCells.Any()) continue;
+
+                foreach (var row in rows.Skip(1))
+                {
+
+                    var sb = new StringBuilder();
+
+                    foreach (var hc in headerCells)
                     {
-                        foreach (var cell in row.CellsUsed())
+                        var cell = row.Cell(hc.Column); // acceso por número de columna
+                        string value = "";
+
+                        if (cell != null && !cell.IsEmpty())
                         {
-                            if (!string.IsNullOrWhiteSpace(cell.GetString()))
-                            {
-                                sb.AppendLine(cell.GetString());
-                            }
+                            value = cell.GetString().Trim();
                         }
+
+                        sb.Append(hc.Header).Append(": ").Append(value).Append(" | ");
                     }
-                sections[worksheet.Name] = sb.ToString();
+
+                    var rowText = sb.ToString().Trim().TrimEnd('|').Trim();
+                    if (!string.IsNullOrEmpty(rowText))
+                    {
+                        rowsAsChunks.Add(rowText);
+                    }
+
+                }
+
+                sections[worksheet.Name] = rowsAsChunks;
             }
+
             return sections;
         }
-
+        private string CleanHeader(string header)
+        {
+            if (string.IsNullOrWhiteSpace(header)) return "Column";
+            var h = header.Trim();
+            h = h.Replace(":", "").Replace("|", "").Replace("\n", " ").Replace("\r", " ");
+            return Regex.Replace(h, @"\s+", " ");
+        }
 
 
 
