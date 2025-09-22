@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ChatBotAcaciaAPI.Data.Models
+namespace ChatBoti8aAPI.Data.Models
 {
     public class AdminDto: UserDto
     {

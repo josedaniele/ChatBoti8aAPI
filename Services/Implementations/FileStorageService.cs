@@ -1,6 +1,6 @@
-﻿using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Services.Interfaces;
 
-namespace ChatBotAcaciaAPI.Services.Implementations
+namespace ChatBoti8aAPI.Services.Implementations
 {
     public class FileStorageService:IFileStorageService
     {

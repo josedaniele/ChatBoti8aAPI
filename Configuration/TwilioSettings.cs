@@ -1,4 +1,4 @@
-﻿namespace ChatBotAcaciaAPI.Configuration
+﻿namespace ChatBoti8aAPI.Configuration
 {
     public class TwilioSettings
     {

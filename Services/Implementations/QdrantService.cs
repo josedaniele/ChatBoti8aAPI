@@ -1,6 +1,6 @@
-﻿using ChatBotAcaciaAPI.Configuration;
-using ChatBotAcaciaAPI.Data.Entities;
-using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Configuration;
+using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Services.Interfaces;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
 

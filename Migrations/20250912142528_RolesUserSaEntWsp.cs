@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace ChatBotAcaciaAPI.Migrations
+namespace ChatBoti8aAPI.Migrations
 {
     /// <inheritdoc />
     public partial class RolesUserSaEntWsp : Migration

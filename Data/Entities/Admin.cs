@@ -1,4 +1,4 @@
-﻿namespace ChatBotAcaciaAPI.Data.Entities
+﻿namespace ChatBoti8aAPI.Data.Entities
 {
     public class Admin : User
     {

@@ -1,4 +1,4 @@
-﻿namespace ChatBotAcaciaAPI.Data.Models
+﻿namespace ChatBoti8aAPI.Data.Models
 {
     public class BaseResponse
     {

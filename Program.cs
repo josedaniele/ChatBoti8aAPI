@@ -1,9 +1,9 @@
 using Azure;
-using ChatBotAcaciaAPI.Configuration;
-using ChatBotAcaciaAPI.Data.Profiles;
-using ChatBotAcaciaAPI.DBContext;
-using ChatBotAcaciaAPI.Services.Implementations;
-using ChatBotAcaciaAPI.Services.Interfaces;
+using ChatBoti8aAPI.Configuration;
+using ChatBoti8aAPI.Data.Profiles;
+using ChatBoti8aAPI.DBContext;
+using ChatBoti8aAPI.Services.Implementations;
+using ChatBoti8aAPI.Services.Interfaces;
 using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
@@ -30,8 +30,8 @@ builder.Configuration["Twilio:AuthToken"] =
 builder.Configuration["Twilio:AccountSid"] =
     Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID") ?? builder.Configuration["Twilio:AccountSid"];
 
-builder.Configuration["ConnectionStrings:ChatBotAcaciaConnectionString"] =
-    Environment.GetEnvironmentVariable("CHATBOT_CONNECTION_STRING") ?? builder.Configuration.GetConnectionString("ChatBotAcaciaConnectionString");
+builder.Configuration["ConnectionStrings:ChatBoti8aConnectionString"] =
+    Environment.GetEnvironmentVariable("CHATBOT_CONNECTION_STRING") ?? builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
 
 builder.Configuration["OpenAI:Endpoint"] =
     Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? builder.Configuration["OpenAI:Endpoint"];
@@ -52,7 +52,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(setupAction =>
 {
-    setupAction.AddSecurityDefinition("ChatBotAcaciaAPIBearerAuth", new OpenApiSecurityScheme
+    setupAction.AddSecurityDefinition("ChatBoti8aAPIBearerAuth", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
         Scheme = "Bearer",
@@ -67,14 +67,14 @@ builder.Services.AddSwaggerGen(setupAction =>
                 Reference = new OpenApiReference
                 {
                     Type = ReferenceType.SecurityScheme,
-                    Id = "ChatBotAcaciaAPIBearerAuth"                }
+                    Id = "ChatBoti8aAPIBearerAuth"                }
             },
             new List<string>()
         }
     });
 });
 // DB context
-var connectionString = builder.Configuration.GetConnectionString("ChatBotAcaciaConnectionString");
+var connectionString = builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
 builder.Services.AddDbContextPool<SystemContext>(options =>
 {
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),

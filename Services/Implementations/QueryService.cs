@@ -1,4 +1,4 @@
-﻿using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Services.Interfaces;
 
 public class QueryService : IQueryService
 {

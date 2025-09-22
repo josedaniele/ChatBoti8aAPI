@@ -1,4 +1,4 @@
-﻿namespace ChatBotAcaciaAPI.Services.Interfaces
+﻿namespace ChatBoti8aAPI.Services.Interfaces
 {
     public interface IQueryService
     {

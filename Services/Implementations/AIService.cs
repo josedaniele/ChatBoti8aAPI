@@ -1,11 +1,11 @@
-﻿using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Services.Interfaces;
 using OpenAI.Chat;
 using System.Collections.Concurrent;
 
 
 
 
-namespace ChatBotAcaciaAPI.Services.Implementations
+namespace ChatBoti8aAPI.Services.Implementations
 {
     public class AIService : IAIService
     {

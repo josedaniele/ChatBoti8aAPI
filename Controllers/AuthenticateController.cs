@@ -1,13 +1,13 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
-using ChatBotAcaciaAPI.Data.Models;
-using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace ChatBotAcaciaAPI.Controllers
+namespace ChatBoti8aAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace ChatBotAcaciaAPI.Migrations
+namespace ChatBoti8aAPI.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

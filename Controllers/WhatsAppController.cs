@@ -1,7 +1,7 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
-using ChatBotAcaciaAPI.Data.Models;
-using ChatBotAcaciaAPI.Services.Implementations;
-using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.Services.Implementations;
+using ChatBoti8aAPI.Services.Interfaces;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Mvc;

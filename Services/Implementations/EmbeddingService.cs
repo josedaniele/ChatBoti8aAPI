@@ -1,4 +1,4 @@
-﻿using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Services.Interfaces;
 using OpenAI.Embeddings;
 
 public class EmbeddingService : IEmbeddingService

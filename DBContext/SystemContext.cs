@@ -1,7 +1,7 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
+﻿using ChatBoti8aAPI.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace ChatBotAcaciaAPI.DBContext
+namespace ChatBoti8aAPI.DBContext
 {
     public class SystemContext:DbContext
     {

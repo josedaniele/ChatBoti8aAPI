@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ChatBotAcaciaAPI.Data.Entities
+namespace ChatBoti8aAPI.Data.Entities
 {
     public class User
     {

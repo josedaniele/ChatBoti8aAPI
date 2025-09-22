@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ChatBotAcaciaAPI.Validations
+namespace ChatBoti8aAPI.Validations
 {
     public class MaxFileSizeAttribute:ValidationAttribute
     {

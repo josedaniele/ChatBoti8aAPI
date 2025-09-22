@@ -1,12 +1,12 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
-using ChatBotAcaciaAPI.Data.Models;
-using ChatBotAcaciaAPI.DBContext;
-using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.DBContext;
+using ChatBoti8aAPI.Services.Interfaces;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Mapster;
 using MapsterMapper;
 
-namespace ChatBotAcaciaAPI.Services.Implementations
+namespace ChatBoti8aAPI.Services.Implementations
 {
     public class SuperAdminService : ISuperAdminService
     {

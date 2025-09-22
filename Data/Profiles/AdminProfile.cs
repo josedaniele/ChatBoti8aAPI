@@ -1,9 +1,9 @@
-﻿using ChatBotAcaciaAPI.Data.Entities;
-using ChatBotAcaciaAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Data.Models;
 using Mapster;
 
 
-namespace ChatBotAcaciaAPI.Data.Profiles
+namespace ChatBoti8aAPI.Data.Profiles
 {
     public static class AdminMappingConfig
     {

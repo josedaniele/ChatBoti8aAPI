@@ -1,4 +1,4 @@
-﻿using ChatBotAcaciaAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Services.Interfaces;
 using ClosedXML.Excel;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -6,7 +6,7 @@ using Tesseract;
 using UglyToad.PdfPig;
 
 
-namespace ChatBotAcaciaAPI.Services.Implementations
+namespace ChatBoti8aAPI.Services.Implementations
 {
     public class DocumentProcessorService : IDocumentProcessorService
     {
