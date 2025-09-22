@@ -1,4 +1,4 @@
-﻿namespace ChatBotAcaciaAPI.Models
+﻿namespace ChatBotAcaciaAPI.Data.Models
 {
     public class MessageRequestDto
     {
