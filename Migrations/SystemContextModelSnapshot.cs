@@ -110,6 +110,9 @@ namespace ChatBoti8aAPI.Migrations
                     b.Property<Guid>("EnterpriseId")
                         .HasColumnType("char(36)");
 
+                    b.Property<bool>("HasGlobalAccess")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("LastName")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
@@ -129,6 +132,9 @@ namespace ChatBoti8aAPI.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EnterpriseId");
+
+                    b.HasIndex("PhoneNumber")
+                        .IsUnique();
 
                     b.ToTable("WspUsers");
                 });

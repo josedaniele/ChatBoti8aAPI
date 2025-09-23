@@ -11,5 +11,6 @@ namespace ChatBoti8aAPI.Data.Models
         public string? Name { get; set; }
         [MaxLength(100)]
         public string? LastName { get; set; }
+        public bool HasGlobalAccess { get; set; } = false;
     }
 }
