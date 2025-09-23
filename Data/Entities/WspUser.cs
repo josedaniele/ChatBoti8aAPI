@@ -17,6 +17,7 @@ namespace ChatBoti8aAPI.Data.Entities
         public Enterprise Enterprise { get; set; } = null!;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; }
+        public bool HasGlobalAccess { get; set; } = false;
 
     }
 }
