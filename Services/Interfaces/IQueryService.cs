@@ -1,7 +1,9 @@
-﻿namespace ChatBoti8aAPI.Services.Interfaces
+﻿using ChatBoti8aAPI.Data.Models;
+
+namespace ChatBoti8aAPI.Services.Interfaces
 {
     public interface IQueryService
     {
-        Task<string> AnswerUserQueryAsync(string WaId, Guid enterpriseId, string question);
+        Task<string> AnswerUserQueryAsync( WspUserPublicDto user, string question);
     }
 }

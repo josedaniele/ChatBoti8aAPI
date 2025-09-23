@@ -1,4 +1,5 @@
-﻿using ChatBoti8aAPI.Services.Interfaces;
+﻿using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.Services.Interfaces;
 
 public class QueryService : IQueryService
 {
@@ -16,11 +17,11 @@ public class QueryService : IQueryService
         _aiService = aiService;
     }
 
-    public async Task<string> AnswerUserQueryAsync(string WaId, Guid enterpriseId, string question)
+    public async Task<string> AnswerUserQueryAsync(WspUserPublicDto user, string question)
     {
         var questionEmbedding = await _embeddingService.GenerateEmbeddingAsync(question);
 
-        var collectionName = $"enterprise_{enterpriseId}";
+        var collectionName = $"enterprise_{user.EnterpriseId}";
 
         var similarPoints = await _qdrantService.SearchAsync(collectionName,questionEmbedding, topK: 5);
 
@@ -35,8 +36,14 @@ public class QueryService : IQueryService
 
             if (containsAnyWaId)
             {
-                if (snippet.Contains(WaId))
+                if(user.HasGlobalAccess)
+                {
+                    userContext.Add($"Sección: {sectionTitle}\n{snippet}"); 
+                }
+                else if (snippet.Contains(user.PhoneNumber))
+                {
                     userContext.Add($"Sección: {sectionTitle}\n{snippet}");            }
+                }
             else
             {
                 generalContext.Add($"Sección: {sectionTitle}\n{snippet}");
@@ -45,12 +52,12 @@ public class QueryService : IQueryService
         // 3. Recuperar el contenido relevante de los PDFs (asumiendo que está en el payload)
 
         var userPrompt = $"Información general:\n{string.Join("\n\n", generalContext)}\n\n" +
-                     $"Información específica para el usuario {WaId}:\n{string.Join("\n\n", userContext)}\n\n" +
+                     $"Información específica para el usuario {user.PhoneNumber}:\n{string.Join("\n\n", userContext)}\n\n" +
                      $"Pregunta del usuario:\n{question}";
         var systemInstrucions = "Eres un asistente seguro. " +
         "Siempre usa la información general y la información privada solo del usuario correspondiente. " +
         "No inventes información y no compartas datos de otros usuarios.";
-        var response = await _aiService.GetResponseAsync(WaId , userPrompt, systemInstrucions);
+        var response = await _aiService.GetResponseAsync(user.PhoneNumber , userPrompt, systemInstrucions);
 
         return response;
     }

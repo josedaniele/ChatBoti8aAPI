@@ -43,7 +43,7 @@ public class WhatsAppController : ControllerBase
             twiml.Message("Usuario no registrado, por favor hablar con el administrador");
             return Content(twiml.ToString(), "application/xml");
         }
-        var response = await _queryService.AnswerUserQueryAsync(WaId, user.EnterpriseId, Body);
+        var response = await _queryService.AnswerUserQueryAsync( user, Body);
 
         twiml.Message(response);
 
