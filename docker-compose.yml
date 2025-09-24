@@ -20,12 +20,12 @@ services:
     image: mysql:8.0
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/DB_PASSWORD
       MYSQL_DATABASE: chatboti8a
     volumes:
       - db_data:/var/lib/mysql
     secrets:
-      - db_password
+      - DB_PASSWORD
 
   qdrant:
     image: qdrant/qdrant:latest
