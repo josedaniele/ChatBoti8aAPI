@@ -10,11 +10,11 @@ services:
       - db
       - qdrant
     secrets:
-      - secret_for_key
-      - db_password
-      - chatbot_connection_string
-      - openai_key
-      - qdrant_api_key
+      - SECRET_FOR_KEY
+      - DB_PASSWORD
+      - CHATBOT_CONNECTION_STRING
+      - OPENAI_KEY
+      - QDRANT_API_KEY
 
   db:
     image: mysql:8.0
@@ -41,13 +41,13 @@ volumes:
   qdrant_data:
 
 secrets:
-  secret_for_key:
+  SECRET_FOR_KEY:
     external: true
-  db_password:
+  DB_PASSWORD:
     external: true
-  chatbot_connection_string:
+  CHATBOT_CONNECTION_STRING:
     external: true
-  openai_key:
+  OPENAI_KEY:
     external: true
-  qdrant_api_key:
+  QDRANT_API_KEY:
     external: true

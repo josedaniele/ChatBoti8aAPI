@@ -33,21 +33,21 @@ string GetSecret(string envVar, string secretFile)
 }
 // Authentication
 builder.Configuration["Authentication:SecretForKey"] =
-    GetSecret("SECRET_FOR_KEY", "/run/secrets/secret_for_key")
+    GetSecret("SECRET_FOR_KEY", "/run/secrets/SECRET_FOR_KEY")
     ?? builder.Configuration["Authentication:SecretForKey"];
 
 // Twilio
 builder.Configuration["Twilio:AuthToken"] =
-    GetSecret("TWILIO_AUTH_TOKEN", "/run/secrets/twilio_auth_token")
+    GetSecret("TWILIO_AUTH_TOKEN", "/run/secrets/TWILIO_AUTH_TOKEN")
     ?? builder.Configuration["Twilio:AuthToken"];
 
 builder.Configuration["Twilio:AccountSid"] =
-    GetSecret("TWILIO_ACCOUNT_SID", "/run/secrets/twilio_account_sid")
+    GetSecret("TWILIO_ACCOUNT_SID", "/run/secrets/TWILIO_ACCOUNT_SID")
     ?? builder.Configuration["Twilio:AccountSid"];
 
 // MySQL
 builder.Configuration["ConnectionStrings:ChatBoti8aConnectionString"] =
-    GetSecret("CHATBOT_CONNECTION_STRING", "/run/secrets/chatbot_connection_string")
+    GetSecret("CHATBOT_CONNECTION_STRING", "/run/secrets/CHATBOT_CONNECTION_STRING")
     ?? builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
 
 // OpenAI
@@ -56,24 +56,24 @@ builder.Configuration["OpenAI:Endpoint"] =
     ?? builder.Configuration["OpenAI:Endpoint"];
 
 builder.Configuration["OpenAI:ApiKey"] =
-    GetSecret("OPENAI_KEY", "/run/secrets/openai_key")
+    GetSecret("OPENAI_KEY", "/run/secrets/OPENAI_KEY")
     ?? builder.Configuration["OpenAI:ApiKey"];
 
 builder.Configuration["OpenAI:EmbeddingDeployment"] =
-    GetSecret("OPENAI_EMBEDDING_DEPLOYMENT", "/run/secrets/openai_embedding_deployment")
+    GetSecret("OPENAI_EMBEDDING_DEPLOYMENT", "/run/secrets/OPENAI_EMBEDDING_DEPLOYMENT")
     ?? builder.Configuration["OpenAI:EmbeddingDeployment"];
 
 builder.Configuration["OpenAI:GptDeployment"] =
-    GetSecret("OPENAI_GPT_DEPLOYMENT", "/run/secrets/openai_gpt_deployment")
+    GetSecret("OPENAI_GPT_DEPLOYMENT", "/run/secrets/OPENAI_GPT_DEPLOYMENT")
     ?? builder.Configuration["OpenAI:GptDeployment"];
 
 // Qdrant
 builder.Configuration["Qdrant:ApiKey"] =
-    GetSecret("QDRANT_API_KEY", "/run/secrets/qdrant_api_key")
+    GetSecret("QDRANT_API_KEY", "/run/secrets/QDRANT_API_KEY")
     ?? builder.Configuration["Qdrant:ApiKey"];
 
 builder.Configuration["Qdrant:Url"] =
-    GetSecret("QDRANT_URL", "/run/secrets/qdrant_url")
+    GetSecret("QDRANT_URL", "/run/secrets/QDRANT_URL")
     ?? builder.Configuration["Qdrant:Url"];
 
 // Add services to the container.
