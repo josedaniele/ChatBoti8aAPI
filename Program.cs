@@ -20,32 +20,61 @@ builder.Services.Configure<AuthenticationSettings>(builder.Configuration.GetSect
 builder.Services.Configure<TwilioSettings>(builder.Configuration.GetSection("Twilio"));
 builder.Services.Configure<OpenAISettings>(builder.Configuration.GetSection("OpenAI"));
 builder.Services.Configure<QdrantSettings>(builder.Configuration.GetSection("Qdrant"));
+string GetSecret(string envVar, string secretFile)
+{
+    var value = Environment.GetEnvironmentVariable(envVar);
+    if (!string.IsNullOrEmpty(value))
+        return value;
 
-// Overwrite from environment variables
+    if (File.Exists(secretFile))
+        return File.ReadAllText(secretFile).Trim();
+
+    return null;
+}
+// Authentication
 builder.Configuration["Authentication:SecretForKey"] =
-    Environment.GetEnvironmentVariable("SECRET_FOR_KEY") ?? builder.Configuration["Authentication:SecretForKey"];
+    GetSecret("SECRET_FOR_KEY", "/run/secrets/secret_for_key")
+    ?? builder.Configuration["Authentication:SecretForKey"];
 
+// Twilio
 builder.Configuration["Twilio:AuthToken"] =
-    Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN") ?? builder.Configuration["Twilio:AuthToken"];
+    GetSecret("TWILIO_AUTH_TOKEN", "/run/secrets/twilio_auth_token")
+    ?? builder.Configuration["Twilio:AuthToken"];
+
 builder.Configuration["Twilio:AccountSid"] =
-    Environment.GetEnvironmentVariable("TWILIO_ACCOUNT_SID") ?? builder.Configuration["Twilio:AccountSid"];
+    GetSecret("TWILIO_ACCOUNT_SID", "/run/secrets/twilio_account_sid")
+    ?? builder.Configuration["Twilio:AccountSid"];
 
+// MySQL
 builder.Configuration["ConnectionStrings:ChatBoti8aConnectionString"] =
-    Environment.GetEnvironmentVariable("CHATBOT_CONNECTION_STRING") ?? builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
+    GetSecret("CHATBOT_CONNECTION_STRING", "/run/secrets/chatbot_connection_string")
+    ?? builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
 
+// OpenAI
 builder.Configuration["OpenAI:Endpoint"] =
-    Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT") ?? builder.Configuration["OpenAI:Endpoint"];
-builder.Configuration["OpenAI:ApiKey"] =
-    Environment.GetEnvironmentVariable("AZURE_OPENAI_KEY") ?? builder.Configuration["OpenAI:ApiKey"];
-builder.Configuration["OpenAI:EmbeddingDeployment"] =
-    Environment.GetEnvironmentVariable("AZURE_OPENAI_EMBEDDING_DEPLOYMENT") ?? builder.Configuration["OpenAI:EmbeddingDeployment"];
-builder.Configuration["OpenAI:GptDeployment"] =
-    Environment.GetEnvironmentVariable("AZURE_OPENAI_GPT_DEPLOYMENT") ?? builder.Configuration["OpenAI:GptDeployment"];
+    GetSecret("OPENAI_ENDPOINT", "/run/secrets/openai_endpoint")
+    ?? builder.Configuration["OpenAI:Endpoint"];
 
+builder.Configuration["OpenAI:ApiKey"] =
+    GetSecret("OPENAI_KEY", "/run/secrets/openai_key")
+    ?? builder.Configuration["OpenAI:ApiKey"];
+
+builder.Configuration["OpenAI:EmbeddingDeployment"] =
+    GetSecret("OPENAI_EMBEDDING_DEPLOYMENT", "/run/secrets/openai_embedding_deployment")
+    ?? builder.Configuration["OpenAI:EmbeddingDeployment"];
+
+builder.Configuration["OpenAI:GptDeployment"] =
+    GetSecret("OPENAI_GPT_DEPLOYMENT", "/run/secrets/openai_gpt_deployment")
+    ?? builder.Configuration["OpenAI:GptDeployment"];
+
+// Qdrant
 builder.Configuration["Qdrant:ApiKey"] =
-    Environment.GetEnvironmentVariable("QDRANT_API_KEY") ?? builder.Configuration["Qdrant:ApiKey"];
+    GetSecret("QDRANT_API_KEY", "/run/secrets/qdrant_api_key")
+    ?? builder.Configuration["Qdrant:ApiKey"];
+
 builder.Configuration["Qdrant:Url"] =
-    Environment.GetEnvironmentVariable("QDRANT_URL") ?? builder.Configuration["Qdrant:Url"];
+    GetSecret("QDRANT_URL", "/run/secrets/qdrant_url")
+    ?? builder.Configuration["Qdrant:Url"];
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -103,7 +132,7 @@ builder.Services.AddAuthentication("Bearer")
         };
     });
 
-// Configure OpenAI Client for Azure OpenAI
+// Configure OpenAI Client for OpenAI
 var openAISettings = builder.Configuration.GetSection("OpenAI").Get<OpenAISettings>();
 
 var openAIOptions = new OpenAIClientOptions { Endpoint = new Uri(openAISettings.Endpoint) };

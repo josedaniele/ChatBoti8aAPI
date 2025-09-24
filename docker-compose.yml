@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  api:
+    image: chatbot_api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    depends_on:
+      - db
+      - qdrant
+    secrets:
+      - secret_for_key
+      - db_password
+      - chatbot_connection_string
+      - openai_key
+      - qdrant_api_key
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: chatboti8a
+    volumes:
+      - db_data:/var/lib/mysql
+    secrets:
+      - db_password
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "6333:6333" # API
+      - "6334:6334" # gRPC
+
+volumes:
+  db_data:
+  qdrant_data:
+
+secrets:
+  secret_for_key:
+    external: true
+  db_password:
+    external: true
+  chatbot_connection_string:
+    external: true
+  openai_key:
+    external: true
+  qdrant_api_key:
+    external: true
