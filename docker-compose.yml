@@ -12,7 +12,13 @@ services:
       - db_password
       - chatbot_connection_string
       - openai_key
+      - openai_endpoint
+      - openai_embedding_deployment
+      - openai_gpt_deployment
+      - twilio_account_sid
+      - twilio_auth_token
       - qdrant_api_key
+      - qdrant_url
 
   db:
     image: mysql:8.0
@@ -51,6 +57,24 @@ secrets:
   openai_key:
     external: true
     name: OPENAI_KEY
+  openai_endpoint:
+    external: true
+    name: OPENAI_ENDPOINT
+  openai_embedding_deployment:
+    external: true
+    name: OPENAI_EMBEDDING_DEPLOYMENT
+  openai_gpt_deployment:
+    external: true
+    name: OPENAI_GPT_DEPLOYMENT
+  twilio_account_sid:
+    external: true
+    name: TWILIO_ACCOUNT_SID
+  twilio_auth_token:
+    external: true
+    name: TWILIO_AUTH_TOKEN
   qdrant_api_key:
     external: true
     name: QDRANT_API_KEY
+  qdrant_url:
+    external: true
+    name: QDRANT_URL
