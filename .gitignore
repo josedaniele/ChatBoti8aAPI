@@ -59,5 +59,4 @@ nunit-*.xml
 
 ChatBoti8aAPI.http
 
-Data/Uploads/*
-!Data/Uploads/.gitignore
+.env
