@@ -1,0 +1,82 @@
+services:
+  api:
+    image: chatbot_api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    depends_on:
+      - db
+      - qdrant
+    secrets:
+      - secret_for_key
+      - db_password
+      - chatbot_connection_string
+      - openai_key
+      - openai_endpoint
+      - openai_embedding_deployment
+      - openai_gpt_deployment
+      - twilio_account_sid
+      - twilio_auth_token
+      - qdrant_api_key
+      - qdrant_url
+    ports:
+      - "8080:8080" 
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: chatboti8a
+    volumes:
+      - db_data:/var/lib/mysql
+    secrets:
+      - db_password
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "6333:6333" # API
+      - "6334:6334" # gRPC
+
+volumes:
+  db_data:
+  qdrant_data:
+
+secrets:
+  secret_for_key:
+    external: true
+    name: SECRET_FOR_KEY
+  db_password:
+    external: true
+    name: DB_PASSWORD
+  chatbot_connection_string:
+    external: true
+    name: CHATBOT_CONNECTION_STRING
+  openai_key:
+    external: true
+    name: OPENAI_KEY
+  openai_endpoint:
+    external: true
+    name: OPENAI_ENDPOINT
+  openai_embedding_deployment:
+    external: true
+    name: OPENAI_EMBEDDING_DEPLOYMENT
+  openai_gpt_deployment:
+    external: true
+    name: OPENAI_GPT_DEPLOYMENT
+  twilio_account_sid:
+    external: true
+    name: TWILIO_ACCOUNT_SID
+  twilio_auth_token:
+    external: true
+    name: TWILIO_AUTH_TOKEN
+  qdrant_api_key:
+    external: true
+    name: QDRANT_API_KEY
+  qdrant_url:
+    external: true
+    name: QDRANT_URL
