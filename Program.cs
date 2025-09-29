@@ -12,6 +12,7 @@ using OpenAI;
 using OpenAI.Chat;
 using OpenAI.Embeddings;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
