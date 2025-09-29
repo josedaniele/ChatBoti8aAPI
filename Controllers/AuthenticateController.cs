@@ -1,7 +1,7 @@
-﻿using ChatBoti8aAPI.Data.Entities;
-using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
