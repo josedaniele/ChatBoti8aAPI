@@ -22,6 +22,7 @@ namespace ChatBoti8aAPI.Controllers
             _config = config;
         }
         [HttpPost]
+        [EnableRateLimiting("LoginLimit")]
         public async Task<IActionResult> Authenticate([FromBody] CredentialsDto credentialDto)
         {
             BaseResponse validateResult = await _userService.ValidateUser(credentialDto.Email, credentialDto.Password);

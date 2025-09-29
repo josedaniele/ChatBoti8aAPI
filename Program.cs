@@ -102,6 +102,27 @@ builder.Services.AddSwaggerGen(setupAction =>
         }
     });
 });
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy("LoginLimit", httpContext =>
+    {
+        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetTokenBucketLimiter(ip, _ => new TokenBucketRateLimiterOptions
+        {
+            TokenLimit = 10,
+            TokensPerPeriod = 10,
+            ReplenishmentPeriod = TimeSpan.FromMinutes(1),
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+    });
+
+    options.RejectionStatusCode = 429; // Too Many Requests
+});
+
 // DB context
 var connectionString = builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
 builder.Services.AddDbContextPool<SystemContext>(options =>
@@ -173,5 +194,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();
