@@ -1,5 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Entities;
-using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,8 +19,8 @@ namespace ChatBoti8aAPI.Controllers
             _userService = userService;
         }
 
-        [HttpGet("{email}", Name = nameof(GetSuperAdminByEmail))]
-        public IActionResult GetSuperAdminByEmail(string email)
+        [HttpGet("by-email", Name = nameof(GetSuperAdminByEmail))]
+        public IActionResult GetSuperAdminByEmail([FromBody] string email)
         {
             try
             {
@@ -69,7 +68,7 @@ namespace ChatBoti8aAPI.Controllers
             return CreatedAtRoute(nameof(GetSuperAdminByEmail), new { email = userDto.Email }, userDto);
         }
         [HttpPut]
-        public async Task<IActionResult> EditSuperAdmin(EditUserDto superAdminEdited, string emailSuperAdmin)
+        public async Task<IActionResult> EditSuperAdmin([FromBody] EditUserDto superAdminEdited, string emailSuperAdmin)
         {
             if (superAdminEdited == null || emailSuperAdmin == null)
             {
@@ -83,8 +82,8 @@ namespace ChatBoti8aAPI.Controllers
                 await _superAdminService.SaveChangesAsync();
                 return Ok(superAdminEdited);
         }
-        [HttpDelete("{superAdminEmail}")]
-        public async Task<IActionResult> DeleteSuperAdmin(string superAdminEmail)
+        [HttpDelete()]
+        public async Task<IActionResult> DeleteSuperAdmin([FromBody] string superAdminEmail)
         {
                 UserPublicDto superAdminToDelete = _superAdminService.GetSuperAdminByEmail(superAdminEmail);
                 if (superAdminToDelete == null)

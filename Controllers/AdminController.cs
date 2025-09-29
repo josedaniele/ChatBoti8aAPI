@@ -1,5 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Entities;
-using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,8 +21,8 @@ namespace ChatBoti8aAPI.Controllers
             _enterpriseService = enterpriseService;
         }
 
-        [HttpGet("{email}", Name = nameof(GetAdminByEmail))]
-        public IActionResult GetAdminByEmail(string email)
+        [HttpGet("by-email", Name = nameof(GetAdminByEmail))]
+        public IActionResult GetAdminByEmail([FromBody] string email)
         {
             try
             {
@@ -84,7 +83,7 @@ namespace ChatBoti8aAPI.Controllers
             }
         }
         [HttpPut]
-        public async Task<IActionResult> EditAdmin(EditUserDto adminEdited, string emailAdmin)
+        public async Task<IActionResult> EditAdmin([FromBody] EditUserDto adminEdited, string emailAdmin)
         {
             if (adminEdited == null || emailAdmin == null)
             {
@@ -98,8 +97,8 @@ namespace ChatBoti8aAPI.Controllers
                 await _adminService.SaveChangesAsync();
                 return Ok(adminEdit);
         }
-        [HttpDelete("{adminEmail}")]
-        public async Task<IActionResult> DeleteAdmin(string adminEmail)
+        [HttpDelete()]
+        public async Task<IActionResult> DeleteAdmin([FromBody] string adminEmail)
         {
                 AdminPublicDto? adminToDelete = _adminService.GetAdminByEmail(adminEmail);
                 if (adminToDelete == null)
