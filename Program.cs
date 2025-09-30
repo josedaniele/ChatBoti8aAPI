@@ -6,6 +6,7 @@ using ChatBoti8aAPI.Services.Implementations;
 using ChatBoti8aAPI.Services.Interfaces;
 using Mapster;
 using MapsterMapper;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using OpenAI;
@@ -191,11 +192,20 @@ builder.Services.AddScoped<IEnterpriseService, EnterpriseService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+var forwardedOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedOptions.KnownNetworks.Clear();
+forwardedOptions.KnownProxies.Clear();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseForwardedHeaders(forwardedOptions);
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
