@@ -1,6 +1,5 @@
 ﻿using ChatBoti8aAPI.Data.Entities;
 using ChatBoti8aAPI.Data.Models;
-using ChatBoti8aAPI.Services.Implementations;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,8 +18,8 @@ namespace ChatBoti8aAPI.Controllers
             _enterpriseService = enterpriseService;
         }
 
-        [HttpGet("{taxID}", Name = nameof(GetEnterpriseByTaxID))]
-        public async Task<IActionResult> GetEnterpriseByTaxID(string taxID)
+        [HttpGet("by-tax-id", Name = nameof(GetEnterpriseByTaxID))]
+        public async Task<IActionResult> GetEnterpriseByTaxID([FromBody] string taxID)
         {
             try
             {
@@ -90,7 +89,7 @@ namespace ChatBoti8aAPI.Controllers
             }
         }
         [HttpDelete]
-        public async Task<IActionResult> DeleteEnterprise(Guid id)
+        public async Task<IActionResult> DeleteEnterprise([FromBody] Guid id)
         {
             try
             {
