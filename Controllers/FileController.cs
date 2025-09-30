@@ -25,7 +25,9 @@ namespace ChatBoti8aAPI.Controllers
         public async Task<IActionResult> UploadFiles([FromForm] FileUploadDto model)
         {
             if (!ModelState.IsValid)
+            {
                 return BadRequest(ModelState);
+            }
 
             try
             {
@@ -47,7 +49,9 @@ namespace ChatBoti8aAPI.Controllers
         public async Task<IActionResult> DeleteFile([FromForm] string fileName)
         {
             if (string.IsNullOrEmpty(fileName))
+            {
                 return BadRequest("El nombre del archivo es requerido.");
+            }
             try
             {
               var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);

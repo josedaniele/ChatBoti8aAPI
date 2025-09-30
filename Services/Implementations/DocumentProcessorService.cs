@@ -47,7 +47,9 @@ namespace ChatBoti8aAPI.Services.Implementations
             {
                 var text = ExtractTextFromPdf(fileStream);
                 if (!string.IsNullOrWhiteSpace(text))
+                {
                     return text;
+                }
 
                 Console.WriteLine("No text found in PDF, OCR skipped for PDFs.");
                 return null;
@@ -112,7 +114,9 @@ namespace ChatBoti8aAPI.Services.Implementations
             }
 
             if (sb.Length > 0)
+            {
                 sections[currentSection] = sb.ToString();
+            }
 
             return sections;
         }
