@@ -97,7 +97,7 @@ namespace ChatBoti8aAPI.Controllers
                 await _adminService.SaveChangesAsync();
                 return Ok(adminEdit);
         }
-        [HttpDelete()]
+        [HttpDelete]
         public async Task<IActionResult> DeleteAdmin([FromBody] string adminEmail)
         {
                 AdminPublicDto? adminToDelete = _adminService.GetAdminByEmail(adminEmail);

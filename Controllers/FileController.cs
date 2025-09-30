@@ -45,7 +45,7 @@ namespace ChatBoti8aAPI.Controllers
                 return StatusCode(500, $"Error: {ex.Message}");
             }
         }
-        [HttpDelete()]
+        [HttpDelete]
         public async Task<IActionResult> DeleteFile([FromForm] string fileName)
         {
             if (string.IsNullOrEmpty(fileName))

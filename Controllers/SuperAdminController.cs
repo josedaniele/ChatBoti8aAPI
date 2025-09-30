@@ -82,7 +82,7 @@ namespace ChatBoti8aAPI.Controllers
                 await _superAdminService.SaveChangesAsync();
                 return Ok(superAdminEdited);
         }
-        [HttpDelete()]
+        [HttpDelete]
         public async Task<IActionResult> DeleteSuperAdmin([FromBody] string superAdminEmail)
         {
                 UserPublicDto superAdminToDelete = _superAdminService.GetSuperAdminByEmail(superAdminEmail);
