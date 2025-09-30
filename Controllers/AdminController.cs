@@ -83,16 +83,16 @@ namespace ChatBoti8aAPI.Controllers
             }
         }
         [HttpPut]
-        public async Task<IActionResult> EditAdmin([FromBody] EditUserDto adminEdited, string emailAdmin)
+        public async Task<IActionResult> EditAdmin([FromBody] EditUserDto adminEdited)
         {
-            if (adminEdited == null || emailAdmin == null)
+            if (adminEdited == null)
             {
                 return BadRequest();
             }
-                UserPublicDto? adminEdit= _adminService.EditAdmin(adminEdited, emailAdmin);
+                UserPublicDto? adminEdit= _adminService.EditAdmin(adminEdited, adminEdited.Email);
                 if(adminEdit == null)
                 {
-                    return NotFound($"El admin con correo electrónico '{emailAdmin}' no se encontró.");
+                    return NotFound($"El admin con correo electrónico '{adminEdited.Email}' no se encontró.");
             }
                 await _adminService.SaveChangesAsync();
                 return Ok(adminEdit);

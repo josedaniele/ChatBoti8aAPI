@@ -14,6 +14,7 @@ namespace ChatBoti8aAPI.Data.Profiles
                 .Map(dest => dest.Email, src => src.Email)
                 .Map(dest => dest.Password, src => src.Password);
             TypeAdapterConfig<EditUserDto, SuperAdmin>.NewConfig()
+                .Map(dest => dest.Email, src => src.Email)
                 .Map(dest => dest.Name, src => src.Name)
                 .Map(dest => dest.LastName, src => src.LastName);
             TypeAdapterConfig<SuperAdmin, UserPublicDto>.NewConfig()

@@ -5,6 +5,9 @@ namespace ChatBoti8aAPI.Data.Models
     public class EditUserDto
     {
         [Required]
+        [EmailAddress(ErrorMessage = "Por favor, ingrese una dirección de correo electrónico válida.")]
+        public string Email { get; set; }
+        [Required]
         [RegularExpression("^[a-zA-Z]+$", ErrorMessage = "El campo debe contener solo letras.")]
         public string Name { get; set; }
         [Required]

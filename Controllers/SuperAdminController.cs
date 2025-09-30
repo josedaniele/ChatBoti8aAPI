@@ -68,16 +68,16 @@ namespace ChatBoti8aAPI.Controllers
             return CreatedAtRoute(nameof(GetSuperAdminByEmail), new { email = userDto.Email }, userDto);
         }
         [HttpPut]
-        public async Task<IActionResult> EditSuperAdmin([FromBody] EditUserDto superAdminEdited, string emailSuperAdmin)
+        public async Task<IActionResult> EditSuperAdmin([FromBody] EditUserDto superAdminEdited)
         {
-            if (superAdminEdited == null || emailSuperAdmin == null)
+            if (superAdminEdited == null)
             {
                 return BadRequest();
             }
-                UserPublicDto superAdminEdit= _superAdminService.EditSuperAdmin(superAdminEdited, emailSuperAdmin);
+                UserPublicDto superAdminEdit= _superAdminService.EditSuperAdmin(superAdminEdited, superAdminEdited.Email);
                 if(superAdminEdit == null)
                 {
-                    return NotFound($"El Superadmin con correo electrónico '{emailSuperAdmin}' no se encontró.");
+                    return NotFound($"El Superadmin con correo electrónico '{superAdminEdited.Email}' no se encontró.");
             }
                 await _superAdminService.SaveChangesAsync();
                 return Ok(superAdminEdited);
