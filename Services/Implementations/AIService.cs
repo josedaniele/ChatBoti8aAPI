@@ -25,7 +25,9 @@ namespace ChatBoti8aAPI.Services.Implementations
             history.Add(new UserChatMessage(userMessage));
             
             if (history.Count > _maxHistoryMessages)
+            {
                 history.RemoveAt(0);
+            }
             var messages = new List<ChatMessage>
             {
                 new SystemChatMessage(systemInstructions)

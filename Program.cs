@@ -25,10 +25,14 @@ string GetSecret(string envVar, string secretFile)
 {
     var value = Environment.GetEnvironmentVariable(envVar);
     if (!string.IsNullOrEmpty(value))
+    {
         return value;
+    }
 
     if (File.Exists(secretFile))
+    {
         return File.ReadAllText(secretFile).Trim();
+    }
 
     return null;
 }
