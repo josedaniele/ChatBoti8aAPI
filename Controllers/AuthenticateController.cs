@@ -27,12 +27,14 @@ namespace ChatBoti8aAPI.Controllers
         {
             BaseResponse validateResult = await _userService.ValidateUser(credentialDto.Email, credentialDto.Password);
             if (!validateResult.Result)
+            {
                 return BadRequest(validateResult.Message);
-
+            }
             UserPublicDto? user = await _userService.GetUserByEmail(credentialDto.Email);
             if (user == null)
+            {
                 return BadRequest("User not found");
-
+            }
             // Configura la clave de seguridad
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Authentication:SecretForKey"]));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);

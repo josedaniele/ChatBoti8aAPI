@@ -51,7 +51,9 @@ public class EmbeddingService : IEmbeddingService
         {
             var trimmed = sentence.Trim();
             if (string.IsNullOrWhiteSpace(trimmed))
+            {
                 continue;
+            }
 
             // +1 para el punto que sacamos
             if (currentLength + trimmed.Length + 1 > chunkSize && currentChunk.Count > 0)
@@ -66,7 +68,8 @@ public class EmbeddingService : IEmbeddingService
         }
 
         if (currentChunk.Count > 0)
+        {
             yield return string.Join(". ", currentChunk) + ".";
-
+        }
     }
 }

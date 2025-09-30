@@ -42,8 +42,9 @@ public class QueryService : IQueryService
                 }
                 else if (snippet.Contains(user.PhoneNumber))
                 {
-                    userContext.Add($"Sección: {sectionTitle}\n{snippet}");            }
+                    userContext.Add($"Sección: {sectionTitle}\n{snippet}");            
                 }
+            }
             else
             {
                 generalContext.Add($"Sección: {sectionTitle}\n{snippet}");
