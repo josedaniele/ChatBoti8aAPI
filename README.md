@@ -80,6 +80,20 @@ sudo docker logs -f <nombre_contenedor>
 ---
 
 ## 🗄️ Migración de Base de Datos MySQL
+### Preparación
+En local hacemos la migracion con EF
+	
+	```bash
+		dotnet build
+		dotnet ef migrations add <nombredelamigracion>>
+		dotnet ef database update
+		dotnet ef migrations list
+		# Seleccionamos la migracion de origen y destino
+		# Migracion origen: Ultima migracion aplicada en produccion
+		# Migracion destino: Ultima migracion creada en local
+		d dotnet ef migrations script <migracion de origen> <migracion de destino> -o migration.sql
+
+	```
 
 ### 1. Verificar contenedor de MySQL
 
