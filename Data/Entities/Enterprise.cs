@@ -23,6 +23,7 @@ namespace ChatBoti8aAPI.Data.Entities
 
         public ICollection<Admin> Admins { get; set; } = new List<Admin>();
         public ICollection<WspUser> WspUsers { get; set; } = new List<WspUser>();
+        public ICollection<FileRecord> Files { get; set; } = new List<FileRecord>();
 
 
     }

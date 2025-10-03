@@ -1,8 +1,10 @@
-﻿namespace ChatBoti8aAPI.Services.Interfaces
+﻿using ChatBoti8aAPI.Services.Models;
+
+namespace ChatBoti8aAPI.Services.Interfaces
 {
     public interface IFileStorageService
     {
         Task DeleteFileAsync(Guid enterpriseId, string fileName);
-        Task ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId);
+        Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId);
     }
 }

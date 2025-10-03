@@ -11,6 +11,7 @@ namespace ChatBoti8aAPI.DBContext
         public DbSet<SuperAdmin> SuperAdmins { get; set; }
         public DbSet<WspUser> WspUsers { get; set; }
         public DbSet<Enterprise> Enterprises { get; set; }
+        public DbSet<FileRecord> FileRecords { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -27,13 +28,20 @@ namespace ChatBoti8aAPI.DBContext
                 .WithOne(a => a.Enterprise)
                 .HasForeignKey(a => a.EnterpriseId)
                 .OnDelete(DeleteBehavior.Cascade);
-
+            modelBuilder.Entity<Enterprise>()
+                .HasMany(e => e.Files)
+                .WithOne(f => f.Enterprise)
+                .HasForeignKey(f => f.EnterpriseId)
+                .OnDelete(DeleteBehavior.Cascade);
             // Unique constraints
             modelBuilder.Entity<Enterprise>()
                 .HasIndex(e => e.TaxIdentifier)
                 .IsUnique();
             modelBuilder.Entity<WspUser>()
                 .HasIndex(w => w.PhoneNumber)
+                .IsUnique();
+            modelBuilder.Entity<FileRecord>()
+                .HasIndex(f => new { f.FileName, f.EnterpriseId })
                 .IsUnique();
 
         }
