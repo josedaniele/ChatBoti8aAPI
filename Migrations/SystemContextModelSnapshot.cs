@@ -61,6 +61,33 @@ namespace ChatBoti8aAPI.Migrations
                     b.ToTable("Enterprises");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.FileRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("EnterpriseId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnterpriseId");
+
+                    b.HasIndex("FileName", "EnterpriseId")
+                        .IsUnique();
+
+                    b.ToTable("FileRecords");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.User", b =>
                 {
                     b.Property<string>("Email")
@@ -158,6 +185,17 @@ namespace ChatBoti8aAPI.Migrations
                     b.HasDiscriminator().HasValue("SuperAdmin");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.FileRecord", b =>
+                {
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
+                        .WithMany("Files")
+                        .HasForeignKey("EnterpriseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enterprise");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.WspUser", b =>
                 {
                     b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
@@ -183,6 +221,8 @@ namespace ChatBoti8aAPI.Migrations
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.Enterprise", b =>
                 {
                     b.Navigation("Admins");
+
+                    b.Navigation("Files");
 
                     b.Navigation("WspUsers");
                 });
