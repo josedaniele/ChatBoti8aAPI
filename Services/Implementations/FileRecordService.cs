@@ -1,4 +1,5 @@
 ﻿using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Data.Models;
 using ChatBoti8aAPI.DBContext;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -13,12 +14,12 @@ namespace ChatBoti8aAPI.Services.Implementations
         {
             _context = context;
         }
-        public async Task<IEnumerable<string>> GetFilesRecordAsync(Guid enterpriseId)
+        public async Task<List<FileRecord>> GetFilesRecordAsync(Guid enterpriseId)
         {
-            return await _context.FileRecords
+            List<FileRecord> files = await _context.FileRecords
                 .Where(f => f.EnterpriseId == enterpriseId)
-                .Select(f => f.FileName)
                 .ToListAsync();
+            return files;
         }
         public async Task<FileRecord> CreateFileRecordAsync(string fileName, Guid enterpriseId)
         {

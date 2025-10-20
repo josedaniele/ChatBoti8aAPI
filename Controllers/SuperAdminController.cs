@@ -19,8 +19,8 @@ namespace ChatBoti8aAPI.Controllers
             _userService = userService;
         }
 
-        [HttpGet("by-email", Name = nameof(GetSuperAdminByEmail))]
-        public IActionResult GetSuperAdminByEmail([FromBody] string email)
+        [HttpGet("{email}", Name = nameof(GetSuperAdminByEmail))]
+        public IActionResult GetSuperAdminByEmail(string email)
         {
             try
             {

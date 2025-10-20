@@ -19,8 +19,8 @@ namespace ChatBoti8aAPI.Controllers
             _adminService = adminService;
         }
 
-        [HttpGet("by-phone-number", Name = nameof(GetUserByPhoneNumber))]
-        public async Task<IActionResult> GetUserByPhoneNumber([FromBody] string phoneNumber)
+        [HttpGet("{phoneNumber}", Name = nameof(GetUserByPhoneNumber))]
+        public async Task<IActionResult> GetUserByPhoneNumber(string phoneNumber)
         {
             WspUserPublicDto? user = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
             if (user == null) return NotFound("Usuario no encontrado");
