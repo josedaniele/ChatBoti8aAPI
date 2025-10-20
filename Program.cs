@@ -83,6 +83,16 @@ builder.Configuration["Qdrant:Url"] =
     ?? builder.Configuration["Qdrant:Url"];
 
 // Add services to the container.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CustomCorsPolicy", policy =>
+    {
+            policy.WithOrigins("https://admin.i8a.com.ar")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+    });
+});
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(setupAction =>
@@ -151,11 +161,14 @@ builder.Services.AddAuthentication("Bearer")
         {
             ValidateIssuer = true,
             ValidateAudience = true,
+            ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             ValidIssuer = authSettings.Issuer,
             ValidAudience = authSettings.Audience,
             IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
-                Encoding.ASCII.GetBytes(authSettings.SecretForKey))
+                Encoding.ASCII.GetBytes(authSettings.SecretForKey)
+                ),
+            ClockSkew = TimeSpan.Zero
         };
     });
 
@@ -208,6 +221,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseForwardedHeaders(forwardedOptions);
 app.UseHttpsRedirection();
+app.UseCors("CustomCorsPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

@@ -32,7 +32,7 @@ namespace ChatBoti8aAPI.Data.Models
                 string? email = emailClaim?.Value;
                 if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
                 var enterpriseId = _adminService.GetEnterpriseByEmail(email);
-                var files = await _fileRecordService.GetFilesRecordAsync(enterpriseId);
+                List<FileRecord> files = await _fileRecordService.GetFilesRecordAsync(enterpriseId);
                 return Ok(files);
             }
             catch (Exception ex)
