@@ -18,8 +18,8 @@ namespace ChatBoti8aAPI.Controllers
             _enterpriseService = enterpriseService;
         }
 
-        [HttpGet("by-tax-id", Name = nameof(GetEnterpriseByTaxID))]
-        public async Task<IActionResult> GetEnterpriseByTaxID([FromBody] string taxID)
+        [HttpGet("{taxID}", Name = nameof(GetEnterpriseByTaxID))]
+        public async Task<IActionResult> GetEnterpriseByTaxID(string taxID)
         {
             try
             {
