@@ -100,6 +100,11 @@ public class QdrantService: IQdrantService
             );
         }
     }
+    public async Task DeleteCollectionAsync(Guid collectionId)
+    {
+        string collectionName= $"enterprise_{collectionId}";
+        await _client.DeleteCollectionAsync(collectionName);
+    }
 
     private static Value ToGrpcValue(object obj)
     {

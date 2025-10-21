@@ -80,6 +80,7 @@ namespace ChatBoti8aAPI.Services.Implementations
             try
             {
                 Enterprise enterpriseToDelete = await _context.Enterprises.FirstOrDefaultAsync(e => e.Id == enterpriseId);
+                await _qdrantService.DeleteCollectionAsync(enterpriseToDelete.Id);
                 _context.Enterprises.Remove(enterpriseToDelete);
                 await _context.SaveChangesAsync();
             }
