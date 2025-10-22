@@ -12,7 +12,7 @@ namespace ChatBoti8aAPI.DBContext
         public DbSet<WspUser> WspUsers { get; set; }
         public DbSet<Enterprise> Enterprises { get; set; }
         public DbSet<FileRecord> FileRecords { get; set; }
-
+        public DbSet<GoogleUserToken> GoogleUserTokens { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasDiscriminator(u => u.UserType);
@@ -32,6 +32,11 @@ namespace ChatBoti8aAPI.DBContext
                 .HasMany(e => e.Files)
                 .WithOne(f => f.Enterprise)
                 .HasForeignKey(f => f.EnterpriseId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<GoogleUserToken>()
+                .HasOne(g => g.Enterprise)
+                .WithOne()
+                .HasForeignKey<GoogleUserToken>(g => g.EnterpriseID)
                 .OnDelete(DeleteBehavior.Cascade);
             // Unique constraints
             modelBuilder.Entity<Enterprise>()

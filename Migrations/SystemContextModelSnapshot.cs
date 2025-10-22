@@ -88,6 +88,34 @@ namespace ChatBoti8aAPI.Migrations
                     b.ToTable("FileRecords");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleUserToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("AccessTokenExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("EnterpriseID")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnterpriseID")
+                        .IsUnique();
+
+                    b.ToTable("GoogleUserTokens");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.User", b =>
                 {
                     b.Property<string>("Email")
@@ -190,6 +218,17 @@ namespace ChatBoti8aAPI.Migrations
                     b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
                         .WithMany("Files")
                         .HasForeignKey("EnterpriseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enterprise");
+                });
+
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleUserToken", b =>
+                {
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
+                        .WithOne()
+                        .HasForeignKey("ChatBoti8aAPI.Data.Entities.GoogleUserToken", "EnterpriseID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

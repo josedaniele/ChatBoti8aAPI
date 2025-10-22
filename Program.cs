@@ -16,25 +16,11 @@ using System.Text;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Bind Authentication
-builder.Services.Configure<AuthenticationSettings>(builder.Configuration.GetSection("Authentication"));
-builder.Services.Configure<TwilioSettings>(builder.Configuration.GetSection("Twilio"));
-builder.Services.Configure<OpenAISettings>(builder.Configuration.GetSection("OpenAI"));
-builder.Services.Configure<QdrantSettings>(builder.Configuration.GetSection("Qdrant"));
 string GetSecret(string envVar, string secretFile)
 {
-    var value = Environment.GetEnvironmentVariable(envVar);
-    if (!string.IsNullOrEmpty(value))
-    {
-        return value;
-    }
-
-    if (File.Exists(secretFile))
-    {
-        return File.ReadAllText(secretFile).Trim();
-    }
-
+    string? value = Environment.GetEnvironmentVariable(envVar);
+    if (!string.IsNullOrEmpty(value)) return value;
+    if (File.Exists(secretFile)) return File.ReadAllText(secretFile).Trim();
     return null;
 }
 // Authentication
@@ -81,8 +67,27 @@ builder.Configuration["Qdrant:ApiKey"] =
 builder.Configuration["Qdrant:Url"] =
     GetSecret("QDRANT_URL", "/run/secrets/qdrant_url")
     ?? builder.Configuration["Qdrant:Url"];
+//Google Drive
+builder.Configuration["Google:ClientId"] =
+    GetSecret("GOOGLE_CLIENT_ID", "/run/secrets/google_client_id")
+    ?? builder.Configuration["Google:ClientId"];
+
+builder.Configuration["Google:ClientSecret"] =
+    GetSecret("GOOGLE_CLIENT_SECRET", "/run/secrets/google_client_secret")
+    ?? builder.Configuration["Google:ClientSecret"];
+
+builder.Configuration["Google:RedirectUri"] =
+    GetSecret("GOOGLE_REDIRECT_URI", "/run/secrets/google_redirect_uri")
+    ?? builder.Configuration["Google:RedirectUri"];
+
 
 // Add services to the container.
+builder.Services.Configure<AuthenticationSettings>(builder.Configuration.GetSection("Authentication"));
+builder.Services.Configure<TwilioSettings>(builder.Configuration.GetSection("Twilio"));
+builder.Services.Configure<OpenAISettings>(builder.Configuration.GetSection("OpenAI"));
+builder.Services.Configure<QdrantSettings>(builder.Configuration.GetSection("Qdrant"));
+builder.Services.Configure<GoogleSettings>(builder.Configuration.GetSection("Google"));
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CustomCorsPolicy", policy =>
@@ -123,7 +128,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.AddPolicy("LoginLimit", httpContext =>
     {
-        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        string ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
         return RateLimitPartition.GetTokenBucketLimiter(ip, _ => new TokenBucketRateLimiterOptions
         {
@@ -140,7 +145,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 // DB context
-var connectionString = builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
+string? connectionString = builder.Configuration.GetConnectionString("ChatBoti8aConnectionString");
 builder.Services.AddDbContextPool<SystemContext>(options =>
 {
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
@@ -153,7 +158,7 @@ builder.Services.AddDbContextPool<SystemContext>(options =>
     }
 });
 // JWT Authentication
-var authSettings = builder.Configuration.GetSection("Authentication").Get<AuthenticationSettings>();
+AuthenticationSettings? authSettings = builder.Configuration.GetSection("Authentication").Get<AuthenticationSettings>();
 builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer(options =>
     {
@@ -173,10 +178,10 @@ builder.Services.AddAuthentication("Bearer")
     });
 
 // Configure OpenAI Client for OpenAI
-var openAISettings = builder.Configuration.GetSection("OpenAI").Get<OpenAISettings>();
+OpenAISettings? openAISettings = builder.Configuration.GetSection("OpenAI").Get<OpenAISettings>();
 
-var openAIOptions = new OpenAIClientOptions { Endpoint = new Uri(openAISettings.Endpoint) };
-var credential = new AzureKeyCredential(openAISettings.ApiKey);
+OpenAIClientOptions? openAIOptions = new OpenAIClientOptions { Endpoint = new Uri(openAISettings.Endpoint) };
+AzureKeyCredential? credential = new AzureKeyCredential(openAISettings.ApiKey);
 
 builder.Services.AddSingleton<EmbeddingClient>(_ =>
     new EmbeddingClient(model: openAISettings.EmbeddingDeployment, credential: credential, options: openAIOptions));
@@ -201,6 +206,7 @@ builder.Services.AddScoped<IWspUserService, WspUserService>();
 builder.Services.AddScoped<IEnterpriseService, EnterpriseService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IFileRecordService, FileRecordService>();
+builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
 
 
 var app = builder.Build();
