@@ -33,7 +33,7 @@ namespace ChatBoti8aAPI.Controllers
             UserPublicDto? user = await _userService.GetUserByEmail(credentialDto.Email);
             if (user == null)
             {
-                return BadRequest("User not found");
+                return BadRequest("Usuario no encontrado");
             }
             // Configura la clave de seguridad
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Authentication:SecretForKey"]));

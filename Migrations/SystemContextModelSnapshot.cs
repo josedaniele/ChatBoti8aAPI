@@ -88,6 +88,31 @@ namespace ChatBoti8aAPI.Migrations
                     b.ToTable("FileRecords");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("EnterpriseID")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("FolderId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("FolderName")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnterpriseID")
+                        .IsUnique();
+
+                    b.ToTable("GoogleDriveFolders");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleUserToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -224,10 +249,21 @@ namespace ChatBoti8aAPI.Migrations
                     b.Navigation("Enterprise");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", b =>
+                {
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
+                        .WithOne("GoogleDriveFolder")
+                        .HasForeignKey("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", "EnterpriseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enterprise");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleUserToken", b =>
                 {
                     b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
-                        .WithOne()
+                        .WithOne("GoogleUserToken")
                         .HasForeignKey("ChatBoti8aAPI.Data.Entities.GoogleUserToken", "EnterpriseID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -262,6 +298,10 @@ namespace ChatBoti8aAPI.Migrations
                     b.Navigation("Admins");
 
                     b.Navigation("Files");
+
+                    b.Navigation("GoogleDriveFolder");
+
+                    b.Navigation("GoogleUserToken");
 
                     b.Navigation("WspUsers");
                 });

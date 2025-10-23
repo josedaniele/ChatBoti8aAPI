@@ -1,4 +1,5 @@
 using Azure;
+using ChatBoti8aAPI.BackgroundServices;
 using ChatBoti8aAPI.Configuration;
 using ChatBoti8aAPI.Data.Profiles;
 using ChatBoti8aAPI.DBContext;
@@ -92,7 +93,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CustomCorsPolicy", policy =>
     {
-            policy.WithOrigins("https://admin.i8a.com.ar")
+            policy.WithOrigins("http://localhost:5173")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
@@ -192,7 +193,6 @@ builder.Services.AddSingleton<ChatClient>(_ =>
 AdminMappingConfig.RegisterMappings();
 builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
-
 builder.Services.AddSingleton<IDocumentProcessorService, DocumentProcessorService>();
 builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
 builder.Services.AddSingleton<IQdrantService, QdrantService>();
@@ -207,6 +207,7 @@ builder.Services.AddScoped<IEnterpriseService, EnterpriseService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IFileRecordService, FileRecordService>();
 builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
+builder.Services.AddHostedService<GoogleDriveSyncService>();
 
 
 var app = builder.Build();

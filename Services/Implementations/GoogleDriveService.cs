@@ -1,12 +1,15 @@
 ﻿using ChatBoti8aAPI.Configuration;
 using ChatBoti8aAPI.Data.Entities;
 using ChatBoti8aAPI.DBContext;
+using ChatBoti8aAPI.Services.Implementations;
 using ChatBoti8aAPI.Services.Interfaces;
+using ChatBoti8aAPI.Services.Models;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Auth.OAuth2.Flows;
 using Google.Apis.Auth.OAuth2.Requests;
 using Google.Apis.Auth.OAuth2.Responses;
 using Google.Apis.Drive.v3;
+using Google.Apis.Drive.v3.Data;
 using Google.Apis.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -14,11 +17,13 @@ using Microsoft.Extensions.Options;
 public class GoogleDriveService : IGoogleDriveService
 {
     private readonly GoogleSettings _googleSettings;
+    private readonly IFileStorageService _fileStorageService;
     private readonly SystemContext _context;
 
-    public GoogleDriveService(IOptions<GoogleSettings> googleSettings, SystemContext context)
+    public GoogleDriveService(IOptions<GoogleSettings> googleSettings,IFileStorageService fileStorageService, SystemContext context)
     {
         _googleSettings = googleSettings.Value;
+        _fileStorageService = fileStorageService;
         _context = context;
     }
 
@@ -112,6 +117,105 @@ public class GoogleDriveService : IGoogleDriveService
             ApplicationName = "ChatBoti8aAPI"
         });
     }
+    public async Task<bool> IsAuthenticatedAsync(Guid enterpriseId)
+    {
+        GoogleUserToken? token = await _context.Set<GoogleUserToken>()
+            .FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
+
+        if (token == null) return false;
+        return true;
+    }
+    public async Task<GoogleUserToken?> GetTokenIfValidAsync(Guid enterpriseId)
+    {
+        GoogleUserToken? token = await _context.GoogleUserTokens.FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
+        if (token == null) return null;
+
+        if (DateTime.UtcNow >= token.AccessTokenExpiresAt)
+        {
+            DriveService driveService = await GetDriveServiceAsync(enterpriseId);
+            token = await _context.GoogleUserTokens.FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
+        }
+
+        return token;
+    }
+
+
+    public async Task SetSelectedFolderAsync(Guid enterpriseId, string folderId, string folderName)
+    {
+        GoogleDriveFolder? folder = await _context.GoogleDriveFolders
+            .FirstOrDefaultAsync(f => f.EnterpriseID == enterpriseId);
+
+        if (folder == null)
+        {
+            folder = new GoogleDriveFolder
+            {
+                EnterpriseID = enterpriseId,
+                FolderId = folderId,
+                FolderName = folderName
+            };
+            _context.Add(folder);
+        }
+        else
+        {
+            folder.FolderId = folderId;
+            folder.FolderName = folderName;
+            _context.Update(folder);
+        }
+
+        await _context.SaveChangesAsync();
+    }
+    public async Task<GoogleDriveFolder?> GetSelectedFolderAsync(Guid enterpriseId)
+    {
+        return await _context.GoogleDriveFolders
+            .FirstOrDefaultAsync(f => f.EnterpriseID == enterpriseId);
+    }
+    public async Task<List<GoogleDriveFile>> GetFilesFromSelectedFolderAsync(Guid enterpriseId)
+    {
+        DriveService driveService = await GetDriveServiceAsync(enterpriseId);
+        GoogleDriveFolder? folder = await _context.GoogleDriveFolders.FirstOrDefaultAsync(f => f.EnterpriseID == enterpriseId);
+        if (folder == null) throw new Exception("No se seleccionó carpeta de Google Drive");
+
+        var request = driveService.Files.List();
+        request.Q = $"'{folder.FolderId}' in parents and trashed = false";
+        request.Fields = "files(id, name, mimeType)";
+
+        FileList result = await request.ExecuteAsync();
+
+        return result.Files
+            .Select(f => new GoogleDriveFile
+            {
+                Id = f.Id,
+                Name = f.Name,
+                MimeType = f.MimeType
+            })
+            .ToList();
+    }
+    public async Task SyncDriveFilesAsync(Guid enterpriseId)
+    {
+        string[] validExtensions = new[] { ".pdf", ".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" };
+        List<GoogleDriveFile> files = await GetFilesFromSelectedFolderAsync(enterpriseId);
+        DriveService driveService = await GetDriveServiceAsync(enterpriseId);
+
+        IEnumerable<GoogleDriveFile> filesToProcess = files.Where(f =>
+            validExtensions.Contains(Path.GetExtension(f.Name).ToLower())
+        );
+
+        List<IFormFile> formFiles = new List<IFormFile>();
+
+        foreach (var file in filesToProcess)
+        {
+            MemoryStream stream = new MemoryStream();
+            await driveService.Files.Get(file.Id).DownloadAsync(stream);
+            Console.WriteLine($"Downloaded {stream.Length} bytes for {file.Name}");
+            stream.Position = 0;
+
+            FormFile formFile = new FormFile(stream, 0, stream.Length, file.Name, file.Name);
+            formFiles.Add(formFile);
+        }
+
+        await _fileStorageService.ProcessFilesAsync(formFiles, enterpriseId);
+    }
+
 
 
 }
