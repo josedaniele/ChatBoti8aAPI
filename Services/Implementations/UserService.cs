@@ -27,7 +27,7 @@ namespace ChatBoti8aAPI.Services.Implementations
             if (user == null || !_passwordHasherService.VerifyPassword(password, user.Password))
             {
                 response.Result = false;
-                response.Message = "Wrong Email or Password";
+                response.Message = "Email o contraseña incorrecto";
                 return response;
             }
 

@@ -14,6 +14,8 @@ namespace ChatBoti8aAPI.Data.Entities
         public Guid EnterpriseId { get; set; }
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
         public Enterprise Enterprise { get; set; } = null!;
+        public string? Md5Checksum { get; set; }
+
 
     }
 }

@@ -75,6 +75,9 @@ namespace ChatBoti8aAPI.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Md5Checksum")
+                        .HasColumnType("longtext");
+
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime(6)");
 
@@ -86,6 +89,59 @@ namespace ChatBoti8aAPI.Migrations
                         .IsUnique();
 
                     b.ToTable("FileRecords");
+                });
+
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("EnterpriseID")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("FolderId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("FolderName")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnterpriseID")
+                        .IsUnique();
+
+                    b.ToTable("GoogleDriveFolders");
+                });
+
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleUserToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("AccessTokenExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("EnterpriseID")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnterpriseID")
+                        .IsUnique();
+
+                    b.ToTable("GoogleUserTokens");
                 });
 
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.User", b =>
@@ -196,6 +252,28 @@ namespace ChatBoti8aAPI.Migrations
                     b.Navigation("Enterprise");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", b =>
+                {
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
+                        .WithOne("GoogleDriveFolder")
+                        .HasForeignKey("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", "EnterpriseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enterprise");
+                });
+
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleUserToken", b =>
+                {
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
+                        .WithOne("GoogleUserToken")
+                        .HasForeignKey("ChatBoti8aAPI.Data.Entities.GoogleUserToken", "EnterpriseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Enterprise");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.WspUser", b =>
                 {
                     b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
@@ -223,6 +301,10 @@ namespace ChatBoti8aAPI.Migrations
                     b.Navigation("Admins");
 
                     b.Navigation("Files");
+
+                    b.Navigation("GoogleDriveFolder");
+
+                    b.Navigation("GoogleUserToken");
 
                     b.Navigation("WspUsers");
                 });
