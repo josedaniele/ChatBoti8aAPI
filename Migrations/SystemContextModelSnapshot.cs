@@ -75,6 +75,9 @@ namespace ChatBoti8aAPI.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Md5Checksum")
+                        .HasColumnType("longtext");
+
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime(6)");
 

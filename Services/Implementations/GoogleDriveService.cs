@@ -177,7 +177,7 @@ public class GoogleDriveService : IGoogleDriveService
 
         var request = driveService.Files.List();
         request.Q = $"'{folder.FolderId}' in parents and trashed = false";
-        request.Fields = "files(id, name, mimeType)";
+        request.Fields = "files(id, name, mimeType, modifiedTime, md5Checksum)";
 
         FileList result = await request.ExecuteAsync();
 
@@ -186,7 +186,9 @@ public class GoogleDriveService : IGoogleDriveService
             {
                 Id = f.Id,
                 Name = f.Name,
-                MimeType = f.MimeType
+                MimeType = f.MimeType,
+                ModifiedTime = f.ModifiedTimeDateTimeOffset?.UtcDateTime,
+                Md5Checksum = f.Md5Checksum
             })
             .ToList();
     }
@@ -200,20 +202,33 @@ public class GoogleDriveService : IGoogleDriveService
             validExtensions.Contains(Path.GetExtension(f.Name).ToLower())
         );
 
-        List<IFormFile> formFiles = new List<IFormFile>();
+        List<GoogleDriveUploadedFile> driveFiles = new List<GoogleDriveUploadedFile>();
 
         foreach (var file in filesToProcess)
         {
+            FileRecord? existingRecord = await _context.FileRecords
+            .FirstOrDefaultAsync(r => r.FileName == file.Name && r.EnterpriseId == enterpriseId);
+
+            if (existingRecord != null && existingRecord.Md5Checksum == file.Md5Checksum)
+                continue;
             MemoryStream stream = new MemoryStream();
             await driveService.Files.Get(file.Id).DownloadAsync(stream);
-            Console.WriteLine($"Downloaded {stream.Length} bytes for {file.Name}");
             stream.Position = 0;
+            driveFiles.Add(new GoogleDriveUploadedFile
+            {
+                File = new FormFile(stream, 0, stream.Length, file.Name, file.Name),
+                Md5Checksum = file.Md5Checksum
+            });
 
-            FormFile formFile = new FormFile(stream, 0, stream.Length, file.Name, file.Name);
-            formFiles.Add(formFile);
         }
 
-        await _fileStorageService.ProcessFilesAsync(formFiles, enterpriseId);
+        if (driveFiles.Any())
+            await _fileStorageService.ProcessFilesAsync(
+                new List<IFormFile>(),
+                enterpriseId,
+                driveFiles,
+                isSync: true
+            );
     }
 
 

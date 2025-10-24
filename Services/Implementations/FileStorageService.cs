@@ -1,6 +1,8 @@
-﻿using ChatBoti8aAPI.DBContext;
+﻿using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.DBContext;
 using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Services.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChatBoti8aAPI.Services.Implementations
 {
@@ -31,22 +33,46 @@ namespace ChatBoti8aAPI.Services.Implementations
             await _fileRecordService.DeleteFileRecordAsync(enterpriseId, fileName);
         }
 
-        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId)
+        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false)
         {
-            var results = new List<FileUploadResult>();
+            List<FileUploadResult> results = new List<FileUploadResult>();
+
+            List<(IFormFile File, string? Md5Checksum)> allFiles = new List<(IFormFile File, string? Md5Checksum)>();
             
+            allFiles.AddRange(files.Select(f => (f, (string?)null)));
+
+            if (driveFiles != null)
+                allFiles.AddRange(driveFiles.Select(f => (f.File, f.Md5Checksum)));
+
             var collectionName = $"enterprise_{enterpriseId}";
             await _qdrantService.CreateCollectionAsync(enterpriseId, 3072);
 
-            foreach (var file in files)
+            foreach (var (file,md5) in allFiles)
             {
                 try
                 {
                     if (file.Length == 0) continue;
 
                     var extension = Path.GetExtension(file.FileName).ToLower();
-
-                    await _fileRecordService.CreateFileRecordAsync(file.FileName, enterpriseId);
+                    FileRecord? existingRecord = await _context.FileRecords
+                        .FirstOrDefaultAsync(r => r.FileName == file.FileName && r.EnterpriseId == enterpriseId);
+                    if (existingRecord != null)
+                    {
+                        if (isSync)
+                        {
+                            existingRecord.Md5Checksum = md5;
+                            existingRecord.UploadedAt = DateTime.UtcNow;
+                            _context.FileRecords.Update(existingRecord);
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("Archivo duplicado");
+                        }
+                    }
+                    else
+                    {
+                        await _fileRecordService.CreateFileRecordAsync(file.FileName, enterpriseId);
+                    }
                     if (extension == ".xlsx")
                     {
                         Dictionary<string, List<string>> sections;
@@ -62,7 +88,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                             for (int i = 0; i < embeddings.Count; i++)
                             {
                                 var vector = embeddings[i];
-                                var metadata = new Dictionary<string, object>
+                                Dictionary<string, object> metadata = new Dictionary<string, object>
                         {
                             { "fileName", file.FileName },
                             { "section", section.Key },
@@ -114,7 +140,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                     {
                         FileName = file.FileName,
                         Success = true,
-                        Message = "Procesado correctamente"
+                        Message = isSync ? "Actualizado correctamente desde Drive" : "Procesado correctamente"
                     });
                     await _context.SaveChangesAsync();
                 }

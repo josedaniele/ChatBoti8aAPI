@@ -30,8 +30,8 @@ namespace ChatBoti8aAPI.BackgroundServices
                 {
                     using var scope = _scopeFactory.CreateScope();
 
-                    var enterpriseService = scope.ServiceProvider.GetRequiredService<IEnterpriseService>();
-                    var googleDriveService = scope.ServiceProvider.GetRequiredService<IGoogleDriveService>();
+                    IEnterpriseService enterpriseService = scope.ServiceProvider.GetRequiredService<IEnterpriseService>();
+                    IGoogleDriveService googleDriveService = scope.ServiceProvider.GetRequiredService<IGoogleDriveService>();
 
                     List<Enterprise> enterprises = await enterpriseService.GetAllEnterprises();
 
