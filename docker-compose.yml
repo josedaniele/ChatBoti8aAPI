@@ -19,6 +19,9 @@ services:
       - twilio_auth_token
       - qdrant_api_key
       - qdrant_url
+      - google_client_id
+      - google_redirect_uri
+      - google_client_secret
     ports:
       - "8080:8080" 
 
@@ -83,3 +86,12 @@ secrets:
   qdrant_url:
     external: true
     name: QDRANT_URL
+  google_client_id:
+    external: true
+    name: GOOGLE_CLIENT_ID
+  google_redirect_uri:
+    external: true
+    name: GOOGLE_REDIRECT_URI
+  google_client_secret:
+    external: true
+    name: GOOGLE_CLIENT_SECRET
