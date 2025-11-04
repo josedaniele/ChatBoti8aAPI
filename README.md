@@ -26,6 +26,7 @@ echo "qdrant:6334"       | sudo docker secret create QDRANT_URL -
 echo "**************************"       | sudo docker secret create GOOGLE_REDIRECT_URI -
 echo "**************************"       | sudo docker secret create GOOGLE_CLIENT_SECRET -
 echo "**************************"       | sudo docker secret create GOOGLE_CLIENT_ID -
+echo "**************************"       | sudo docker secret create SENDGRID_API_KEY -
 ```
 
 Eliminar un secret:
