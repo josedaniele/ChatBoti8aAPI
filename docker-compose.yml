@@ -22,6 +22,7 @@ services:
       - google_client_id
       - google_redirect_uri
       - google_client_secret
+      - sendgrid_api_key 
     ports:
       - "8080:8080" 
 
@@ -95,3 +96,6 @@ secrets:
   google_client_secret:
     external: true
     name: GOOGLE_CLIENT_SECRET
+  sendgrid_api_key:
+    external: true
+    name: SENDGRID_API_KEY
