@@ -256,12 +256,19 @@ public class GoogleDriveService : IGoogleDriveService
 
     public async Task SyncDriveFilesAsync(Guid enterpriseId)
     {
-        string[] validExtensions = new[] { ".pdf", ".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" };
+        string[] validExtensions = new[] { ".pdf", ".xlsx", ".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" };
+        string[] validMimeTypes = new[]
+        {
+        "application/vnd.google-apps.spreadsheet",
+        "application/vnd.google-apps.document"
+        };
+
         List<GoogleDriveFile> files = await GetFilesFromSelectedFolderAsync(enterpriseId);
         DriveService driveService = await GetDriveServiceAsync(enterpriseId);
 
         IEnumerable<GoogleDriveFile> filesToProcess = files.Where(f =>
-            validExtensions.Contains(Path.GetExtension(f.Name).ToLower())
+            validExtensions.Contains(Path.GetExtension(f.Name).ToLower()) ||
+            validMimeTypes.Contains(f.MimeType)
         );
 
         List<GoogleDriveUploadedFile> driveFiles = new List<GoogleDriveUploadedFile>();
@@ -274,7 +281,33 @@ public class GoogleDriveService : IGoogleDriveService
             if (existingRecord != null && existingRecord.Md5Checksum == file.Md5Checksum)
                 continue;
             MemoryStream stream = new MemoryStream();
-            await driveService.Files.Get(file.Id).DownloadAsync(stream);
+            if (file.MimeType == "application/vnd.google-apps.spreadsheet")
+            {
+                var exportRequest = driveService.Files.Export(
+                    file.Id,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                );
+
+                await exportRequest.DownloadAsync(stream);
+
+                if (!file.Name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+                    file.Name += ".xlsx";
+            }
+            else if (file.MimeType == "application/vnd.google-apps.document" ||
+                     Path.GetExtension(file.Name).Equals(".docx", StringComparison.OrdinalIgnoreCase))
+            {
+                var exportRequest = driveService.Files.Export(file.Id, "application/pdf");
+                await exportRequest.DownloadAsync(stream);
+
+                if (!file.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    file.Name = Path.ChangeExtension(file.Name, ".pdf");
+                }
+            }
+            else
+            {
+                await driveService.Files.Get(file.Id).DownloadAsync(stream);
+            }
             stream.Position = 0;
             driveFiles.Add(new GoogleDriveUploadedFile
             {
