@@ -93,7 +93,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CustomCorsPolicy", policy =>
     {
-            policy.WithOrigins("https://admin.i8a.com.ar/")
+            policy.WithOrigins("https://admin.i8a.com.ar")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();

@@ -1,6 +1,5 @@
 ﻿using ChatBoti8aAPI.Data.Entities;
 using ChatBoti8aAPI.Data.Models;
-using ChatBoti8aAPI.Services.Implementations;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -48,7 +47,7 @@ public class GoogleDriveController : ControllerBase
             Guid enterpriseId = Guid.Parse(state);
             await _googleDriveService.ExchangeCodeAsync(code, enterpriseId);
 
-            return Redirect($"http://localhost:5173/files");
+            return Redirect($"https://admin.i8a.com.ar/files");
         }
         catch (Exception ex)
         {
@@ -130,6 +129,28 @@ public class GoogleDriveController : ControllerBase
         GoogleDriveFolder? folder = await _googleDriveService.GetSelectedFolderAsync(enterpriseId);
         if (folder == null) return NotFound();
         return Ok(folder);
+    }
+    [Authorize(Roles = "Admin")]
+    [HttpPost("disconnect")]
+    public async Task<IActionResult> Disconnect()
+    {
+        try
+        {
+            var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            string? email = emailClaim?.Value;
+            if (email == null)
+                return Unauthorized("No se pudo obtener el email del usuario.");
+
+            Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+
+            await _googleDriveService.DisconnectAsync(enterpriseId);
+
+            return Ok("Conexión con Google Drive eliminada correctamente");
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, "Error al desconectar la cuenta de Google Drive");
+        }
     }
 
 }

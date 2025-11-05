@@ -1,7 +1,6 @@
 ﻿using ChatBoti8aAPI.Configuration;
 using ChatBoti8aAPI.Data.Entities;
 using ChatBoti8aAPI.DBContext;
-using ChatBoti8aAPI.Services.Implementations;
 using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Services.Models;
 using Google.Apis.Auth.OAuth2;
@@ -49,7 +48,6 @@ public class GoogleDriveService : IGoogleDriveService
         return request.Build().AbsoluteUri;
     }
 
-
     public async Task ExchangeCodeAsync(string code, Guid enterpriseId)
     {
         var flow = CreateFlow();
@@ -86,6 +84,35 @@ public class GoogleDriveService : IGoogleDriveService
 
         await _context.SaveChangesAsync();
     }
+
+    public async Task DisconnectAsync(Guid enterpriseId)
+    {
+        GoogleUserToken? token = await _context.GoogleUserTokens
+            .FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
+
+        if (token != null)
+        {
+            try
+            {
+                var flow = CreateFlow();
+                await flow.RevokeTokenAsync(enterpriseId.ToString(), token.RefreshToken, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error revocando token de Google: {ex.Message}");
+            }
+            _context.GoogleUserTokens.Remove(token);
+        }
+
+        GoogleDriveFolder? folder = await _context.GoogleDriveFolders
+            .FirstOrDefaultAsync(f => f.EnterpriseID == enterpriseId);
+
+        if (folder != null)
+            _context.GoogleDriveFolders.Remove(folder);
+
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<DriveService> GetDriveServiceAsync(Guid enterpriseId)
     {
         GoogleUserToken? token = await _context.Set<GoogleUserToken>()
@@ -103,28 +130,61 @@ public class GoogleDriveService : IGoogleDriveService
         });
 
         // refresh token if expired
-        if (DateTime.UtcNow >= token.AccessTokenExpiresAt)
+        try
         {
-            await credential.RefreshTokenAsync(CancellationToken.None);
-            token.AccessToken = credential.Token.AccessToken;
-            token.AccessTokenExpiresAt = credential.Token.IssuedUtc.AddSeconds(credential.Token.ExpiresInSeconds ?? 3600);
-            await _context.SaveChangesAsync();
-        }
 
-        return new DriveService(new BaseClientService.Initializer
+            if (DateTime.UtcNow >= token.AccessTokenExpiresAt)
+            {
+                bool refreshed = await credential.RefreshTokenAsync(CancellationToken.None);
+
+                if (!refreshed)
+                    throw new Exception("invalid_grant");
+
+                token.AccessToken = credential.Token.AccessToken;
+                token.AccessTokenExpiresAt = credential.Token.IssuedUtc.AddSeconds(credential.Token.ExpiresInSeconds ?? 3600);
+                await _context.SaveChangesAsync();
+            }
+
+            DriveService driveService = new DriveService(new BaseClientService.Initializer
+            {
+                HttpClientInitializer = credential,
+                ApplicationName = "ChatBoti8aAPI"
+            });
+
+            var aboutRequest = driveService.About.Get();
+            aboutRequest.Fields = "user, storageQuota";
+            var about = await aboutRequest.ExecuteAsync();
+
+            return driveService;
+        }
+        catch (Google.GoogleApiException ex)
         {
-            HttpClientInitializer = credential,
-            ApplicationName = "ChatBoti8aAPI"
-        });
+            if (ex.Error?.Message?.Contains("invalid_grant") == true || ex.Error?.Code == 401)
+            {
+                await DeleteInvalidTokenAsync(token);
+            }
+            throw;
+        }
+        catch (Exception ex)
+        {
+            if (ex.Message.Contains("invalid_grant"))
+            {
+                await DeleteInvalidTokenAsync(token);
+            }
+            throw;
+        }
     }
+
     public async Task<bool> IsAuthenticatedAsync(Guid enterpriseId)
     {
+        await GetDriveServiceAsync(enterpriseId);
         GoogleUserToken? token = await _context.Set<GoogleUserToken>()
             .FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
 
         if (token == null) return false;
         return true;
     }
+    
     public async Task<GoogleUserToken?> GetTokenIfValidAsync(Guid enterpriseId)
     {
         GoogleUserToken? token = await _context.GoogleUserTokens.FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
@@ -138,7 +198,6 @@ public class GoogleDriveService : IGoogleDriveService
 
         return token;
     }
-
 
     public async Task SetSelectedFolderAsync(Guid enterpriseId, string folderId, string folderName)
     {
@@ -164,11 +223,13 @@ public class GoogleDriveService : IGoogleDriveService
 
         await _context.SaveChangesAsync();
     }
+
     public async Task<GoogleDriveFolder?> GetSelectedFolderAsync(Guid enterpriseId)
     {
         return await _context.GoogleDriveFolders
             .FirstOrDefaultAsync(f => f.EnterpriseID == enterpriseId);
     }
+
     public async Task<List<GoogleDriveFile>> GetFilesFromSelectedFolderAsync(Guid enterpriseId)
     {
         DriveService driveService = await GetDriveServiceAsync(enterpriseId);
@@ -192,6 +253,7 @@ public class GoogleDriveService : IGoogleDriveService
             })
             .ToList();
     }
+
     public async Task SyncDriveFilesAsync(Guid enterpriseId)
     {
         string[] validExtensions = new[] { ".pdf", ".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" };
@@ -231,6 +293,19 @@ public class GoogleDriveService : IGoogleDriveService
             );
     }
 
+    private async Task DeleteInvalidTokenAsync(GoogleUserToken token)
+    {
+        Guid enterpriseId = token.EnterpriseID;
+        _context.Remove(token);
+        GoogleDriveFolder? folder = await _context.Set<GoogleDriveFolder>()
+        .FirstOrDefaultAsync(f => f.EnterpriseID == enterpriseId);
 
+        if (folder != null)
+        {
+            _context.Remove(folder);
+        }
 
+        await _context.SaveChangesAsync();
+
+    }
 }
