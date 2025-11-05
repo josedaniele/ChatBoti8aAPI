@@ -9,6 +9,7 @@ namespace ChatBoti8aAPI.Services.Interfaces
         string GetAuthorizationUrl(Guid enterpriseId);
         Task ExchangeCodeAsync(string code, Guid enterpriseId);
         Task<DriveService> GetDriveServiceAsync(Guid enterpriseId);
+        Task DisconnectAsync(Guid enterpriseId);
         Task<bool> IsAuthenticatedAsync(Guid enterpriseId);
         Task<GoogleUserToken?> GetTokenIfValidAsync(Guid enterpriseId);
         Task SetSelectedFolderAsync(Guid enterpriseId, string folderId, string folderName);
