@@ -19,45 +19,77 @@ public class QueryService : IQueryService
 
     public async Task<string> AnswerUserQueryAsync(WspUserPublicDto user, string question)
     {
+        
         var questionEmbedding = await _embeddingService.GenerateEmbeddingAsync(question);
 
         var collectionName = $"enterprise_{user.EnterpriseId}";
 
-        var similarPoints = await _qdrantService.SearchAsync(collectionName,questionEmbedding, topK: 5);
+        Dictionary<string, string>? userFilter = null;
+        if (!user.HasGlobalAccess)
+        {
+            userFilter = new Dictionary<string, string>
+            {
+                { "phoneNumber", user.PhoneNumber }
+            };
+        }
+        var userResults = await _qdrantService.SearchAsync(
+        collectionName,
+        questionEmbedding,
+        topK: 10,
+        filters: userFilter
+        );
+
+        var generalResults = await _qdrantService.SearchAsync(
+        collectionName,
+        questionEmbedding,
+        topK: 10
+        );
+        var allResults = userResults.Concat(generalResults).ToList();
 
         var generalContext = new List<string>();
         var userContext = new List<string>();
-        foreach (var p in similarPoints)
+
+        foreach (var p in allResults)
         {
             var snippet = p.Payload.TryGetValue("textSnippet", out var s) ? s.StringValue : string.Empty;
             var sectionTitle = p.Payload.TryGetValue("section", out var t) ? t.StringValue : "General";
+            var fileName = p.Payload.TryGetValue("fileName", out var f) ? f.StringValue : string.Empty;
+            var hasPhoneInPayload = p.Payload.TryGetValue("phoneNumber", out var phoneValue);
+            
+            var phoneInPayload = hasPhoneInPayload ? phoneValue.StringValue : null;
+            string? phoneInFile = null;
 
-            var containsAnyWaId = snippet.Contains("WaId:");
-
-            if (containsAnyWaId)
+            if (!string.IsNullOrEmpty(fileName))
             {
-                if(user.HasGlobalAccess)
+                var underscoreIndex = fileName.IndexOf('_');
+                if (underscoreIndex > 0)
                 {
-                    userContext.Add($"Sección: {sectionTitle}\n{snippet}"); 
-                }
-                else if (snippet.Contains(user.PhoneNumber))
-                {
-                    userContext.Add($"Sección: {sectionTitle}\n{snippet}");            
+                    var prefix = fileName.Substring(0, underscoreIndex);
+                    if (prefix.All(char.IsDigit))
+                        phoneInFile = prefix;
                 }
             }
-            else
+
+            if (user.HasGlobalAccess)
+            {
+                userContext.Add($"Sección: {sectionTitle}\n{snippet}");
+            }
+            else if (phoneInPayload == user.PhoneNumber || phoneInFile == user.PhoneNumber)
+            {
+                userContext.Add($"Sección: {sectionTitle}\n{snippet}");
+            }
+            else if (string.IsNullOrEmpty(phoneInPayload) && string.IsNullOrEmpty(phoneInFile))
             {
                 generalContext.Add($"Sección: {sectionTitle}\n{snippet}");
             }
         }
-        // 3. Recuperar el contenido relevante de los PDFs (asumiendo que está en el payload)
 
         var userPrompt = $"Información general:\n{string.Join("\n\n", generalContext)}\n\n" +
                      $"Información específica para el usuario {user.PhoneNumber}:\n{string.Join("\n\n", userContext)}\n\n" +
                      $"Pregunta del usuario:\n{question}";
-        var systemInstrucions = "Eres un asistente seguro. " +
-        "Siempre usa la información general y la información privada solo del usuario correspondiente. " +
-        "No inventes información y no compartas datos de otros usuarios.";
+        var systemInstrucions = "Eres un asistente para empresas polirubro(RRHH, Corredor inmobiliario, CEO, etc." +
+        "Las fechas deben ser respondidas en dd/mm/yyyy. " +
+        "Se amable y directo con el usuario y no des mas informacion mas alla de la que se te proporciona.";
         var response = await _aiService.GetResponseAsync(user.PhoneNumber , userPrompt, systemInstrucions);
 
         return response;

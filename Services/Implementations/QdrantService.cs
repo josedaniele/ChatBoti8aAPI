@@ -1,5 +1,4 @@
 ﻿using ChatBoti8aAPI.Configuration;
-using ChatBoti8aAPI.Data.Entities;
 using ChatBoti8aAPI.Services.Interfaces;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
@@ -46,7 +45,14 @@ public class QdrantService: IQdrantService
             Vectors = vector
         };
 
-        // Convertir metadata -> Value
+        if (metadata.TryGetValue("textSnippet", out var snippetObj) && snippetObj is string snippet)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(snippet, @"WaId:\s*(\d+)");
+            if (match.Success)
+            {
+                metadata["phoneNumber"] = match.Groups[1].Value;
+            }
+        }
         foreach (var kv in metadata)
         {
             point.Payload.Add(kv.Key, ToGrpcValue(kv.Value));
@@ -55,13 +61,29 @@ public class QdrantService: IQdrantService
         await _client.UpsertAsync(collectionName, new[] { point });
     }
 
-    // Buscar embeddings similares
-    public async Task<IReadOnlyList<ScoredPoint>> SearchAsync(string collectionName, float[] queryVector, int topK = 5)
+    public async Task<IReadOnlyList<ScoredPoint>> SearchAsync(string collectionName, float[] queryVector, int topK = 5, Dictionary<string, string>? filters = null)
     {
+        Filter? filter = null;
+        if (filters != null && filters.Any())
+        {
+            filter = new Filter();
+            foreach (var kv in filters)
+            {
+                filter.Must.Add(new Condition
+                {
+                    Field = new FieldCondition
+                    {
+                        Key = kv.Key,
+                        Match = new Match { Text = kv.Value }
+                    }
+                });
+            }
+        }
         var results = await _client.SearchAsync(
             collectionName: collectionName,
             vector: queryVector.AsMemory(),
-            limit: (ulong)topK
+            limit: (ulong)topK,
+            filter: filter
         );
 
         return results;
