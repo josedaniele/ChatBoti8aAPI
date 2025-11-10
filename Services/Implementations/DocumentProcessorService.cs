@@ -19,57 +19,14 @@ namespace ChatBoti8aAPI.Services.Implementations
             }
         }
 
-        public string ExtractTextWithOcr(Stream fileStream, string language = "spa")
-        {
-            Console.WriteLine("Starting OCR processing...");
-
-            var tessDataPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tessdata");
-            Environment.SetEnvironmentVariable("TESSDATA_PREFIX", tessDataPath);
-
-            var tempPath = Path.GetTempFileName();
-            using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
-            {
-                fileStream.CopyTo(fs);
-            }
-
-            using (var engine = new TesseractEngine(tessDataPath, language, EngineMode.Default))
-            using (var img = Pix.LoadFromFile(tempPath))
-            using (var page = engine.Process(img))
-            {
-                File.Delete(tempPath);
-                return page.GetText();
-            }
-        }
-
-        public string GetDocumentText(Stream fileStream, string extension)
-        {
-            if (extension == ".pdf")
-            {
-                var text = ExtractTextFromPdf(fileStream);
-                if (!string.IsNullOrWhiteSpace(text))
-                {
-                    return text;
-                }
-
-                Console.WriteLine("No text found in PDF, OCR skipped for PDFs.");
-                return null;
-            }
-
-            if (extension == ".jpg" || extension == ".jpeg" || extension == ".png" || extension == ".tiff" || extension == ".bmp")
-            {
-                Console.WriteLine("Processing image with OCR...");
-                return ExtractTextWithOcr(fileStream);
-            }
-
-            throw new NotSupportedException($"File type '{extension}' is not supported for OCR.");
-        }
-        public Dictionary<string, string> GetDocumentSections(Stream fileStream, string extension)
+        
+        public Dictionary<string, string> GetDocumentSections(Stream fileStream, string extension, bool useLayoutMode=false)
         {
             var sections = new Dictionary<string, string>();
 
             if (extension != ".pdf")
             {
-                sections["General"] = GetDocumentText(fileStream, extension);
+                sections["General"] = GetDocumentText(fileStream, extension, useLayoutMode);
                 return sections;
             }
 
@@ -84,7 +41,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                         sb.Append(word.Text).Append(" ");
                     }
 
-                    sb.AppendLine(); // salto de línea entre páginas
+                    sb.AppendLine();
                 }
             }
 
@@ -122,7 +79,7 @@ namespace ChatBoti8aAPI.Services.Implementations
 
                     foreach (var hc in headerCells)
                     {
-                        var cell = row.Cell(hc.Column); // acceso por número de columna
+                        var cell = row.Cell(hc.Column);
                         string value = "";
 
                         if (cell != null && !cell.IsEmpty())
@@ -145,6 +102,72 @@ namespace ChatBoti8aAPI.Services.Implementations
             }
 
             return sections;
+        }
+        private string GetDocumentText(Stream fileStream, string extension, bool useLayoutMode = false)
+        {
+            if (extension == ".pdf")
+            {
+                return useLayoutMode
+                    ? ExtractTextByLayout(fileStream)
+                    : ExtractTextFromPdf(fileStream);
+            }
+
+            if (extension == ".jpg" || extension == ".jpeg" || extension == ".png" || extension == ".tiff" || extension == ".bmp")
+            {
+                return ExtractTextWithOcr(fileStream);
+            }
+
+            throw new NotSupportedException($"File type '{extension}' is not supported for OCR.");
+        }
+        private string ExtractTextWithOcr(Stream fileStream, string language = "spa")
+        {
+            var tessDataPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tessdata");
+            Environment.SetEnvironmentVariable("TESSDATA_PREFIX", tessDataPath);
+
+            var tempPath = Path.GetTempFileName();
+            using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
+            {
+                fileStream.CopyTo(fs);
+            }
+
+            using (var engine = new TesseractEngine(tessDataPath, language, EngineMode.Default))
+            using (var img = Pix.LoadFromFile(tempPath))
+            using (var page = engine.Process(img))
+            {
+                File.Delete(tempPath);
+                return page.GetText();
+            }
+        }
+        private string ExtractTextByLayout(Stream fileStream)
+        {
+            using var document = PdfDocument.Open(fileStream);
+            var sb = new StringBuilder();
+
+            foreach (var page in document.GetPages())
+            {
+                var words = page.GetWords()
+                    .OrderByDescending(w => w.BoundingBox.Top)
+                    .ThenBy(w => w.BoundingBox.Left)
+                    .ToList();
+
+                const double yTolerance = 3.5;
+                var groupedLines = words
+                    .GroupBy(w => Math.Round(w.BoundingBox.Top / yTolerance) * yTolerance)
+                    .OrderByDescending(g => g.Key);
+
+                foreach (var line in groupedLines)
+                {
+                    var orderedWords = line
+                        .OrderBy(w => w.BoundingBox.Left)
+                        .Select(w => w.Text);
+
+                    sb.AppendLine(string.Join(" ", orderedWords));
+                }
+
+                sb.AppendLine();
+            }
+
+            return sb.ToString().Trim();
         }
         private string CleanHeader(string header)
         {

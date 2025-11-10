@@ -9,5 +9,6 @@ namespace ChatBoti8aAPI.Data.Models
         [AllowedExtensions(new string[] { ".pdf",".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" })]
         [MaxFileSize(10)]
         public List<IFormFile> Files { get; set; }
+        public bool UseLayoutMode { get; set; } = false;
     }
 }

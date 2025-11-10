@@ -33,7 +33,7 @@ namespace ChatBoti8aAPI.Services.Implementations
             await _fileRecordService.DeleteFileRecordAsync(enterpriseId, fileName);
         }
 
-        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false)
+        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false, bool useLayoutMode = false)
         {
             List<FileUploadResult> results = new List<FileUploadResult>();
 
@@ -106,7 +106,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                         Dictionary<string, string> sections;
                         using (var stream = file.OpenReadStream())
                         {
-                            sections = _documentProcessorService.GetDocumentSections(stream, extension);
+                            sections = _documentProcessorService.GetDocumentSections(stream, extension, useLayoutMode);
                         }
 
                         int sectionIndex = 0;

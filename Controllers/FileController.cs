@@ -57,7 +57,7 @@ namespace ChatBoti8aAPI.Data.Models
                 if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
 
                 var enterpriseId = _adminService.GetEnterpriseByEmail(email);
-                List<FileUploadResult> results = await _fileStorageService.ProcessFilesAsync(model.Files, enterpriseId);
+                List<FileUploadResult> results = await _fileStorageService.ProcessFilesAsync(model.Files, enterpriseId, useLayoutMode: model.UseLayoutMode);
                 return Ok(results);
             }
             catch (InvalidOperationException ex)
