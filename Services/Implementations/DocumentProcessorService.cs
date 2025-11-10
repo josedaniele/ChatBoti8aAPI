@@ -73,9 +73,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                 return sections;
             }
 
-            string currentSection = "General";
             var sb = new StringBuilder();
-            var titleBuffer = new List<string>();
 
             using (var pdf = PdfDocument.Open(fileStream))
             {
@@ -83,41 +81,14 @@ namespace ChatBoti8aAPI.Services.Implementations
                 {
                     foreach (var word in page.GetWords())
                     {
-
-                        bool isBold = word.FontName.ToLower().Contains("bold");
-                        //|| word.Letters > 12;
-
-                        if (isBold)
-                        {
-                            // Acumulo palabra en negrita como parte del título
-                            titleBuffer.Add(word.Text.Trim());
-                        }
-                        else
-                        {
-                            // Si había título acumulado, lo cierro y creo nueva sección
-                            if (titleBuffer.Count > 0)
-                            {
-                                if (sb.Length > 0)
-                                {
-                                    sections[currentSection] = sb.ToString();
-                                    sb.Clear();
-                                }
-
-                                currentSection = string.Join(" ", titleBuffer);
-                                titleBuffer.Clear();
-                            }
-
-                            sb.Append(word.Text).Append(" ");
-                        }
+                        sb.Append(word.Text).Append(" ");
                     }
+
+                    sb.AppendLine(); // salto de línea entre páginas
                 }
             }
 
-            if (sb.Length > 0)
-            {
-                sections[currentSection] = sb.ToString();
-            }
-
+            sections["General"] = sb.ToString().Trim();
             return sections;
         }
         public Dictionary<string, List<string>> GetExcelSections(Stream fileStream)
