@@ -1,5 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Entities;
-using ChatBoti8aAPI.DBContext;
+﻿using ChatBoti8aAPI.DBContext;
 using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Services.Models;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +32,7 @@ namespace ChatBoti8aAPI.Services.Implementations
             await _fileRecordService.DeleteFileRecordAsync(enterpriseId, fileName);
         }
 
-        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false, bool useLayoutMode = false)
+        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false, List<bool>? layoutModes = null)
         {
             List<FileUploadResult> results = new List<FileUploadResult>();
 
@@ -47,15 +46,19 @@ namespace ChatBoti8aAPI.Services.Implementations
             var collectionName = $"enterprise_{enterpriseId}";
             await _qdrantService.CreateCollectionAsync(enterpriseId, 3072);
 
-            foreach (var (file,md5) in allFiles)
+            for (int i = 0; i < allFiles.Count; i++)
             {
+                var (file, md5) = allFiles[i];
+                var useLayoutMode = layoutModes != null && i < layoutModes.Count && layoutModes[i];
+
                 try
                 {
                     if (file.Length == 0) continue;
 
                     var extension = Path.GetExtension(file.FileName).ToLower();
-                    FileRecord? existingRecord = await _context.FileRecords
+                    var existingRecord = await _context.FileRecords
                         .FirstOrDefaultAsync(r => r.FileName == file.FileName && r.EnterpriseId == enterpriseId);
+
                     if (existingRecord != null)
                     {
                         if (isSync)
@@ -73,6 +76,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                     {
                         await _fileRecordService.CreateFileRecordAsync(file.FileName, enterpriseId);
                     }
+
                     if (extension == ".xlsx")
                     {
                         Dictionary<string, List<string>> sections;
@@ -85,17 +89,18 @@ namespace ChatBoti8aAPI.Services.Implementations
                         foreach (var section in sections)
                         {
                             var (embeddings, chunks) = await _embeddingService.GenerateEmbeddingsForChunksAsync(section.Value);
-                            for (int i = 0; i < embeddings.Count; i++)
+
+                            for (int j = 0; j < embeddings.Count; j++)
                             {
-                                var vector = embeddings[i];
-                                Dictionary<string, object> metadata = new Dictionary<string, object>
-                        {
-                            { "fileName", file.FileName },
-                            { "section", section.Key },
-                            { "sectionIndex", sectionIndex },
-                            { "rowIndex", i+1 },
-                            { "textSnippet", chunks[i] }
-                        };
+                                var vector = embeddings[j];
+                                var metadata = new Dictionary<string, object>
+                                {
+                                    { "fileName", file.FileName },
+                                    { "section", section.Key },
+                                    { "sectionIndex", sectionIndex },
+                                    { "rowIndex", j + 1 },
+                                    { "textSnippet", chunks[j] }
+                                };
                                 await _qdrantService.InsertEmbeddingAsync(collectionName, Guid.NewGuid().ToString(), vector, metadata);
                             }
                             sectionIndex++;
@@ -114,24 +119,18 @@ namespace ChatBoti8aAPI.Services.Implementations
                         {
                             var (embeddings, chunks) = await _embeddingService.GenerateEmbeddingsForChunksAsync(section.Value);
 
-                            for (int i = 0; i < embeddings.Count; i++)
+                            for (int j = 0; j < embeddings.Count; j++)
                             {
-                                var vector = embeddings[i];
+                                var vector = embeddings[j];
                                 var metadata = new Dictionary<string, object>
-                        {
-                            { "fileName", file.FileName },
-                            { "section", section.Key },
-                            { "sectionIndex", sectionIndex },
-                            { "chunkIndex", i },
-                            { "textSnippet", chunks[i] }
-                        };
-
-                                await _qdrantService.InsertEmbeddingAsync(
-                                    collectionName,
-                                    Guid.NewGuid().ToString(),
-                                    vector,
-                                    metadata
-                                );
+                                {
+                                    { "fileName", file.FileName },
+                                    { "section", section.Key },
+                                    { "sectionIndex", sectionIndex },
+                                    { "chunkIndex", j },
+                                    { "textSnippet", chunks[j] }
+                                };
+                                await _qdrantService.InsertEmbeddingAsync(collectionName, Guid.NewGuid().ToString(), vector, metadata);
                             }
                             sectionIndex++;
                         }
@@ -144,7 +143,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                     });
                     await _context.SaveChangesAsync();
                 }
-                catch(InvalidOperationException ex)
+                catch (InvalidOperationException)
                 {
                     results.Add(new FileUploadResult
                     {
