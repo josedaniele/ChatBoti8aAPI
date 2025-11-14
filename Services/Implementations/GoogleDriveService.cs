@@ -1,5 +1,6 @@
 ﻿using ChatBoti8aAPI.Configuration;
 using ChatBoti8aAPI.Data.Entities;
+using ChatBoti8aAPI.Data.Models;
 using ChatBoti8aAPI.DBContext;
 using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Services.Models;
@@ -319,7 +320,7 @@ public class GoogleDriveService : IGoogleDriveService
 
         if (driveFiles.Any())
             await _fileStorageService.ProcessFilesAsync(
-                new List<IFormFile>(),
+                new FileUploadDto{},
                 enterpriseId,
                 driveFiles,
                 isSync: true

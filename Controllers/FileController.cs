@@ -42,7 +42,7 @@ namespace ChatBoti8aAPI.Data.Models
         }
         [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost]
-        public async Task<IActionResult> UploadFiles([FromForm] FileUploadDto model)
+        public async Task<IActionResult> UploadFiles([FromForm] FileUploadDto files)
         {
             if (!ModelState.IsValid)
             {
@@ -58,11 +58,8 @@ namespace ChatBoti8aAPI.Data.Models
 
                 var enterpriseId = _adminService.GetEnterpriseByEmail(email);
 
-                var layoutModes = Request.Form["UseLayoutModes"]
-                    .Select(v => bool.TryParse(v, out var b) && b)
-                    .ToList();
 
-                List<FileUploadResult> results = await _fileStorageService.ProcessFilesAsync(model.Files, enterpriseId, layoutModes: layoutModes);
+                List<FileUploadResult> results = await _fileStorageService.ProcessFilesAsync(files, enterpriseId);
                 return Ok(results);
             }
             catch (InvalidOperationException ex)

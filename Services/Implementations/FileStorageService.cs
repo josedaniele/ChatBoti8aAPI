@@ -1,4 +1,5 @@
-﻿using ChatBoti8aAPI.DBContext;
+﻿using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.DBContext;
 using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Services.Models;
 using Microsoft.EntityFrameworkCore;
@@ -32,13 +33,13 @@ namespace ChatBoti8aAPI.Services.Implementations
             await _fileRecordService.DeleteFileRecordAsync(enterpriseId, fileName);
         }
 
-        public async Task<List<FileUploadResult>> ProcessFilesAsync(List<IFormFile> files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false, List<bool>? layoutModes = null)
+        public async Task<List<FileUploadResult>> ProcessFilesAsync(FileUploadDto files, Guid enterpriseId, List<GoogleDriveUploadedFile>? driveFiles = null, bool isSync = false)
         {
             List<FileUploadResult> results = new List<FileUploadResult>();
 
             List<(IFormFile File, string? Md5Checksum)> allFiles = new List<(IFormFile File, string? Md5Checksum)>();
             
-            allFiles.AddRange(files.Select(f => (f, (string?)null)));
+            allFiles.AddRange(files.Files.Select(f => (f, (string?)null)));
 
             if (driveFiles != null)
                 allFiles.AddRange(driveFiles.Select(f => (f.File, f.Md5Checksum)));
@@ -49,7 +50,16 @@ namespace ChatBoti8aAPI.Services.Implementations
             for (int i = 0; i < allFiles.Count; i++)
             {
                 var (file, md5) = allFiles[i];
-                var useLayoutMode = layoutModes != null && i < layoutModes.Count && layoutModes[i];
+                bool useLayoutMode =
+                    files.UseLayoutModes != null &&
+                    i < files.UseLayoutModes.Count &&
+                    files.UseLayoutModes[i];
+
+                string? phoneNumber =
+                    files.PhoneNumbers != null &&
+                    i < files.PhoneNumbers.Count
+                        ? files.PhoneNumbers[i]
+                        : null;
 
                 try
                 {
@@ -130,6 +140,10 @@ namespace ChatBoti8aAPI.Services.Implementations
                                     { "chunkIndex", j },
                                     { "textSnippet", chunks[j] }
                                 };
+
+                                if (!string.IsNullOrWhiteSpace(phoneNumber))
+                                    metadata.Add("phoneNumber", phoneNumber);
+
                                 await _qdrantService.InsertEmbeddingAsync(collectionName, Guid.NewGuid().ToString(), vector, metadata);
                             }
                             sectionIndex++;
