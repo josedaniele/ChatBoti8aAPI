@@ -78,12 +78,17 @@ namespace ChatBoti8aAPI.Migrations
                     b.Property<string>("Md5Checksum")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("varchar(15)");
+
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("EnterpriseId");
+
+                    b.HasIndex("PhoneNumber");
 
                     b.HasIndex("FileName", "EnterpriseId")
                         .IsUnique();
@@ -249,7 +254,15 @@ namespace ChatBoti8aAPI.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.WspUser", "WspUser")
+                        .WithMany("FileRecords")
+                        .HasForeignKey("PhoneNumber")
+                        .HasPrincipalKey("PhoneNumber")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("Enterprise");
+
+                    b.Navigation("WspUser");
                 });
 
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.GoogleDriveFolder", b =>
@@ -307,6 +320,11 @@ namespace ChatBoti8aAPI.Migrations
                     b.Navigation("GoogleUserToken");
 
                     b.Navigation("WspUsers");
+                });
+
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.WspUser", b =>
+                {
+                    b.Navigation("FileRecords");
                 });
 #pragma warning restore 612, 618
         }

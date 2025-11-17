@@ -12,11 +12,13 @@ namespace ChatBoti8aAPI.Controllers
     {
         private readonly IWspUserService _wspUserService;
         private readonly IAdminService _adminService;
+        private readonly IQdrantService _qdrantService;
 
-        public WspUserController(IWspUserService wspUserService, IAdminService adminService)
+        public WspUserController(IWspUserService wspUserService, IAdminService adminService, IQdrantService qdrantService)
         {
             _wspUserService = wspUserService;
             _adminService = adminService;
+            _qdrantService = qdrantService;
         }
 
         [HttpGet("{phoneNumber}", Name = nameof(GetUserByPhoneNumber))]
@@ -101,12 +103,15 @@ namespace ChatBoti8aAPI.Controllers
                 if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
 
                 Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+                var collectionName = $"enterprise_{enterpriseId}";
+
                 WspUserPublicDto wspUserToDelete = await _wspUserService.GetUserByPhoneNumber(phoneNumber);
                 
                 if (wspUserToDelete == null) return NotFound("Usuario no encontrado");
 
                 if (wspUserToDelete.EnterpriseId != enterpriseId) return Unauthorized();   
      
+                await _qdrantService.DeleteByPhoneNumberAsync(collectionName, phoneNumber);
                 await _wspUserService.DeleteWspUser(phoneNumber);
                 return NoContent();
             }
@@ -115,7 +120,5 @@ namespace ChatBoti8aAPI.Controllers
                 return NotFound(ex.Message);
             }
         }
-
-
     }
 }

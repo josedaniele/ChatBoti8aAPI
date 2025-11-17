@@ -15,6 +15,8 @@ namespace ChatBoti8aAPI.Data.Entities
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
         public Enterprise Enterprise { get; set; } = null!;
         public string? Md5Checksum { get; set; }
+        public string? PhoneNumber { get; set; }
+        public WspUser? WspUser { get; set; }
 
 
     }

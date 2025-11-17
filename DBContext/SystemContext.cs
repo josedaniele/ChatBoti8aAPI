@@ -44,6 +44,12 @@ namespace ChatBoti8aAPI.DBContext
                 .WithOne(e => e.GoogleDriveFolder)
                 .HasForeignKey<GoogleDriveFolder>(g => g.EnterpriseID)
                 .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<FileRecord>()
+                .HasOne(f => f.WspUser)
+                .WithMany(u => u.FileRecords)
+                .HasForeignKey(f => f.PhoneNumber)
+                .HasPrincipalKey(u => u.PhoneNumber)
+                .OnDelete(DeleteBehavior.Cascade);
             // Unique constraints
             modelBuilder.Entity<Enterprise>()
                 .HasIndex(e => e.TaxIdentifier)
