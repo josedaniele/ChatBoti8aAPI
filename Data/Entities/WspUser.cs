@@ -18,6 +18,7 @@ namespace ChatBoti8aAPI.Data.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; }
         public bool HasGlobalAccess { get; set; } = false;
+        public ICollection<FileRecord> FileRecords { get; set; } = new List<FileRecord>();
 
     }
 }

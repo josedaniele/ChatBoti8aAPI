@@ -32,7 +32,7 @@ namespace ChatBoti8aAPI.Data.Models
                 string? email = emailClaim?.Value;
                 if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
                 var enterpriseId = _adminService.GetEnterpriseByEmail(email);
-                List<FileRecord> files = await _fileRecordService.GetFilesRecordAsync(enterpriseId);
+                List<FileRecordDto> files = await _fileRecordService.GetFilesRecordAsync(enterpriseId);
                 return Ok(files);
             }
             catch (Exception ex)
@@ -42,7 +42,7 @@ namespace ChatBoti8aAPI.Data.Models
         }
         [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost]
-        public async Task<IActionResult> UploadFiles([FromForm] FileUploadDto model)
+        public async Task<IActionResult> UploadFiles([FromForm] FileUploadDto files)
         {
             if (!ModelState.IsValid)
             {
@@ -57,7 +57,9 @@ namespace ChatBoti8aAPI.Data.Models
                 if (email == null) return Unauthorized("No se pudo obtener el email del usuario.");
 
                 var enterpriseId = _adminService.GetEnterpriseByEmail(email);
-                List<FileUploadResult> results = await _fileStorageService.ProcessFilesAsync(model.Files, enterpriseId);
+
+
+                List<FileUploadResult> results = await _fileStorageService.ProcessFilesAsync(files, enterpriseId);
                 return Ok(results);
             }
             catch (InvalidOperationException ex)

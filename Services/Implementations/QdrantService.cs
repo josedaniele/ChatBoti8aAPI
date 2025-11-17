@@ -122,6 +122,37 @@ public class QdrantService: IQdrantService
             );
         }
     }
+    public async Task DeleteByPhoneNumberAsync(string collectionName, string phoneNumberToDelete)
+    {
+        var filter = new Filter();
+        filter.Must.Add(new Condition
+        {
+            Field = new FieldCondition
+            {
+                Key = "phoneNumber",
+                Match = new Match
+                {
+                    Text = phoneNumberToDelete
+                }
+            }
+        });
+        var countResult = await _client.CountAsync(
+            collectionName: collectionName,
+            filter: filter,
+            exact: true
+        );
+        if (countResult == 0)
+        {
+            throw new KeyNotFoundException($"El número de teléfono '{phoneNumberToDelete}' no se encuentra en la DB");
+        }
+        else
+        {
+            await _client.DeleteAsync(
+                collectionName: collectionName,
+                filter: filter
+            );
+        }
+    }
     public async Task DeleteCollectionAsync(Guid collectionId)
     {
         string collectionName= $"enterprise_{collectionId}";
