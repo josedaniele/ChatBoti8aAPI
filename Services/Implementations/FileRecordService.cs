@@ -14,24 +14,36 @@ namespace ChatBoti8aAPI.Services.Implementations
         {
             _context = context;
         }
-        public async Task<List<FileRecord>> GetFilesRecordAsync(Guid enterpriseId)
+        public async Task<List<FileRecordDto>> GetFilesRecordAsync(Guid enterpriseId)
         {
-            List<FileRecord> files = await _context.FileRecords
+            return await _context.FileRecords
                 .Where(f => f.EnterpriseId == enterpriseId)
-                .ToListAsync();
-            return files;
+                .Select(f => new FileRecordDto
+                {
+                    FileName = f.FileName,
+                    UploadedAt = f.UploadedAt,
+                    Md5Checksum = f.Md5Checksum,
+                    PhoneNumber = f.PhoneNumber,
+                    UserName = f.WspUser != null
+                        ? $"{f.WspUser.Name} {f.WspUser.LastName}".Trim()
+                        : null
+                }).ToListAsync();
         }
-        public async Task<FileRecord> CreateFileRecordAsync(string fileName, Guid enterpriseId)
+        public async Task<FileRecord> CreateFileRecordAsync(string fileName,string phoneNumber, Guid enterpriseId)
         {
             if (await _context.FileRecords.AnyAsync(f => f.EnterpriseId == enterpriseId && f.FileName == fileName))
             {
                 throw new InvalidOperationException($"Ya existe un registro de archivo con el nombre {fileName} para la empresa {enterpriseId}");
             }
-            var fileRecord = new FileRecord
+            FileRecord fileRecord = new FileRecord
             {
                 FileName = fileName,
                 EnterpriseId = enterpriseId,
             };
+            if (!string.IsNullOrWhiteSpace(phoneNumber))
+            {
+                fileRecord.PhoneNumber = phoneNumber;
+            }
             _context.FileRecords.Add(fileRecord);
             return fileRecord;
         }

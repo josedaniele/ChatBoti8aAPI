@@ -84,7 +84,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                     }
                     else
                     {
-                        await _fileRecordService.CreateFileRecordAsync(file.FileName, enterpriseId);
+                        await _fileRecordService.CreateFileRecordAsync(file.FileName, phoneNumber, enterpriseId);
                     }
 
                     if (extension == ".xlsx")
