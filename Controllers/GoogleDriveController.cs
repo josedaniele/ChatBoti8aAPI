@@ -130,6 +130,30 @@ public class GoogleDriveController : ControllerBase
         if (folder == null) return NotFound();
         return Ok(folder);
     }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("sync")]
+    public async Task<IActionResult> SyncDriveFiles()
+    {
+        try
+        {
+            var emailClaim = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+            string? email = emailClaim?.Value;
+            if (email == null)
+                return Unauthorized("No se pudo obtener el email del usuario.");
+
+            Guid enterpriseId = _adminService.GetEnterpriseByEmail(email);
+
+            await _googleDriveService.SyncDriveFilesAsync(enterpriseId);
+
+            return Ok("Sincronización ejecutada correctamente");
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, "Error sincronizando los archivos");
+        }
+    }
+
     [Authorize(Roles = "Admin")]
     [HttpPost("disconnect")]
     public async Task<IActionResult> Disconnect()
