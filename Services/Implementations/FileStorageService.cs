@@ -76,6 +76,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                             existingRecord.Md5Checksum = md5;
                             existingRecord.UploadedAt = DateTime.UtcNow;
                             _context.FileRecords.Update(existingRecord);
+                            await _qdrantService.DeleteByFileNameAsync(collectionName, file.FileName);
                         }
                         else
                         {
