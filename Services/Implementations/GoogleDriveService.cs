@@ -257,74 +257,98 @@ public class GoogleDriveService : IGoogleDriveService
 
     public async Task SyncDriveFilesAsync(Guid enterpriseId)
     {
-        string[] validExtensions = new[] { ".pdf", ".xlsx", ".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" };
-        string[] validMimeTypes = new[]
+        string[] validExtensions = { ".pdf", ".xlsx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp" };
+        string[] validGoogleMimeTypes =
         {
         "application/vnd.google-apps.spreadsheet",
         "application/vnd.google-apps.document"
-        };
+    };
 
         List<GoogleDriveFile> files = await GetFilesFromSelectedFolderAsync(enterpriseId);
         DriveService driveService = await GetDriveServiceAsync(enterpriseId);
 
-        IEnumerable<GoogleDriveFile> filesToProcess = files.Where(f =>
-            validExtensions.Contains(Path.GetExtension(f.Name).ToLower()) ||
-            validMimeTypes.Contains(f.MimeType)
-        );
+        List<GoogleDriveUploadedFile> driveFiles = new();
 
-        List<GoogleDriveUploadedFile> driveFiles = new List<GoogleDriveUploadedFile>();
-
-        foreach (var file in filesToProcess)
+        foreach (var file in files)
         {
-            FileRecord? existingRecord = await _context.FileRecords
-            .FirstOrDefaultAsync(r => r.FileName == file.Name && r.EnterpriseId == enterpriseId);
+            string extension = Path.GetExtension(file.Name).ToLower();
 
-            if (existingRecord != null && existingRecord.Md5Checksum == file.Md5Checksum)
-                continue;
-            MemoryStream stream = new MemoryStream();
-            if (file.MimeType == "application/vnd.google-apps.spreadsheet")
+            string finalName = file.Name;
+
+            bool isGoogleSheet = file.MimeType == "application/vnd.google-apps.spreadsheet";
+
+            bool isGoogleDoc = file.MimeType == "application/vnd.google-apps.document";
+
+            if (isGoogleSheet)
             {
-                var exportRequest = driveService.Files.Export(
-                    file.Id,
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                );
-
-                await exportRequest.DownloadAsync(stream);
-
-                if (!file.Name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
-                    file.Name += ".xlsx";
+                if (!finalName.EndsWith(".xlsx"))
+                    finalName += ".xlsx";
             }
-            else if (file.MimeType == "application/vnd.google-apps.document" ||
-                     Path.GetExtension(file.Name).Equals(".docx", StringComparison.OrdinalIgnoreCase))
+            else if (isGoogleDoc)
             {
-                var exportRequest = driveService.Files.Export(file.Id, "application/pdf");
-                await exportRequest.DownloadAsync(stream);
+                finalName = Path.ChangeExtension(finalName, ".pdf");
+            }
 
-                if (!file.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-                {
-                    file.Name = Path.ChangeExtension(file.Name, ".pdf");
-                }
+            if (!validExtensions.Contains(Path.GetExtension(finalName).ToLower()) &&
+                !validGoogleMimeTypes.Contains(file.MimeType))
+            {
+                continue;
+            }
+
+            FileRecord? existingRecord =
+                await _context.FileRecords.FirstOrDefaultAsync(r =>
+                    r.FileName == finalName &&
+                    r.EnterpriseId == enterpriseId);
+
+            if (existingRecord != null)
+            {
+                bool sameMd5 = existingRecord.Md5Checksum != null &&
+                               existingRecord.Md5Checksum == file.Md5Checksum;
+
+                bool notModified = existingRecord.UploadedAt > file.ModifiedTime;
+
+                if (sameMd5 || notModified)
+                    continue;
+            }
+
+            MemoryStream stream = new MemoryStream();
+
+            if (isGoogleSheet)
+            {
+                var export = driveService.Files.Export(
+                    file.Id,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+                await export.DownloadAsync(stream);
+            }
+            else if (isGoogleDoc)
+            {
+                var export = driveService.Files.Export(file.Id, "application/pdf");
+                await export.DownloadAsync(stream);
             }
             else
             {
                 await driveService.Files.Get(file.Id).DownloadAsync(stream);
             }
+
             stream.Position = 0;
+
             driveFiles.Add(new GoogleDriveUploadedFile
             {
-                File = new FormFile(stream, 0, stream.Length, file.Name, file.Name),
+                File = new FormFile(stream, 0, stream.Length, finalName, finalName),
                 Md5Checksum = file.Md5Checksum
             });
-
         }
 
         if (driveFiles.Any())
+        {
             await _fileStorageService.ProcessFilesAsync(
-                new FileUploadDto{},
+                new FileUploadDto(),
                 enterpriseId,
                 driveFiles,
                 isSync: true
             );
+        }
     }
 
     private async Task DeleteInvalidTokenAsync(GoogleUserToken token)
