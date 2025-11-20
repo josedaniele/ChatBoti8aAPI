@@ -37,19 +37,19 @@ namespace ChatBoti8aAPI.Services.Implementations
         {
             List<FileUploadResult> results = new List<FileUploadResult>();
 
-            List<(IFormFile File, string? Md5Checksum)> allFiles = new List<(IFormFile File, string? Md5Checksum)>();
+            List<(IFormFile File, string? Md5Checksum, DateTime? ModifiedTime)> allFiles = new List<(IFormFile File, string? Md5Checksum, DateTime? ModifiedTime)> ();
             
-            allFiles.AddRange(files.Files.Select(f => (f, (string?)null)));
+            allFiles.AddRange(files.Files.Select(f => (f, (string?)null, (DateTime?)null)));
 
             if (driveFiles != null)
-                allFiles.AddRange(driveFiles.Select(f => (f.File, f.Md5Checksum)));
+                allFiles.AddRange(driveFiles.Select(f => (f.File, f.Md5Checksum, f.ModifiedTime)));
 
             var collectionName = $"enterprise_{enterpriseId}";
             await _qdrantService.CreateCollectionAsync(enterpriseId, 3072);
 
             for (int i = 0; i < allFiles.Count; i++)
             {
-                var (file, md5) = allFiles[i];
+                var (file, md5, modifiedTime) = allFiles[i];
                 bool useLayoutMode =
                     files.UseLayoutModes != null &&
                     i < files.UseLayoutModes.Count &&
@@ -74,7 +74,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                         if (isSync)
                         {
                             existingRecord.Md5Checksum = md5;
-                            existingRecord.UploadedAt = DateTime.UtcNow;
+                            existingRecord.UploadedAt = modifiedTime ?? DateTime.Now;
                             _context.FileRecords.Update(existingRecord);
                             await _qdrantService.DeleteByFileNameAsync(collectionName, file.FileName);
                         }
@@ -85,7 +85,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                     }
                     else
                     {
-                        await _fileRecordService.CreateFileRecordAsync(file.FileName, phoneNumber, enterpriseId);
+                        await _fileRecordService.CreateFileRecordAsync(file.FileName, phoneNumber, enterpriseId, modifiedTime ?? DateTime.Now);
                     }
 
                     if (extension == ".xlsx")
