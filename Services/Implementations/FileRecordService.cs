@@ -29,7 +29,7 @@ namespace ChatBoti8aAPI.Services.Implementations
                         : null
                 }).ToListAsync();
         }
-        public async Task<FileRecord> CreateFileRecordAsync(string fileName,string phoneNumber, Guid enterpriseId)
+        public async Task<FileRecord> CreateFileRecordAsync(string fileName,string phoneNumber, Guid enterpriseId, DateTime uploadedAt)
         {
             if (await _context.FileRecords.AnyAsync(f => f.EnterpriseId == enterpriseId && f.FileName == fileName))
             {
@@ -39,6 +39,7 @@ namespace ChatBoti8aAPI.Services.Implementations
             {
                 FileName = fileName,
                 EnterpriseId = enterpriseId,
+                UploadedAt = uploadedAt
             };
             if (!string.IsNullOrWhiteSpace(phoneNumber))
             {

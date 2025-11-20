@@ -14,7 +14,9 @@ public class EmbeddingService : IEmbeddingService
         try
         {
             OpenAIEmbedding embedding = await _embeddingClient.GenerateEmbeddingAsync(text);
-            return embedding.ToFloats().ToArray();
+            var raw = embedding.ToFloats().ToArray();
+            return Normalize(raw);
+
         }
         catch (Exception ex)
         {
@@ -27,15 +29,14 @@ public class EmbeddingService : IEmbeddingService
     {
         var chunks = SplitTextBySentences(text, chunkSize).ToList();
 
-        // Ejecuta todos los embeddings en paralelo
-        var tasks = chunks.Select(chunk => GenerateEmbeddingAsync(chunk));
+        var tasks = chunks.Select(async chunk => await GenerateEmbeddingAsync(chunk));
         var embeddings = await Task.WhenAll(tasks);
 
         return (embeddings.ToList(), chunks);
     }
     public async Task<(List<float[]> Embeddings, List<string> Chunks)> GenerateEmbeddingsForChunksAsync(List<string> rows)
     {
-        var tasks = rows.Select(row => GenerateEmbeddingAsync(row));
+        var tasks = rows.Select(async row => await GenerateEmbeddingAsync(row));
         var embeddings = await Task.WhenAll(tasks);
 
         return (embeddings.ToList(), rows);
@@ -71,5 +72,10 @@ public class EmbeddingService : IEmbeddingService
         {
             yield return string.Join(". ", currentChunk) + ".";
         }
+    }
+    private float[] Normalize(float[] vector)
+    {
+        var norm = MathF.Sqrt(vector.Sum(v => v * v));
+        return vector.Select(v => v / norm).ToArray();
     }
 }

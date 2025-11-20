@@ -249,7 +249,7 @@ public class GoogleDriveService : IGoogleDriveService
                 Id = f.Id,
                 Name = f.Name,
                 MimeType = f.MimeType,
-                ModifiedTime = f.ModifiedTimeDateTimeOffset?.UtcDateTime,
+                ModifiedTime = f.ModifiedTimeDateTimeOffset?.UtcDateTime.ToUniversalTime(),
                 Md5Checksum = f.Md5Checksum
             })
             .ToList();
@@ -305,7 +305,7 @@ public class GoogleDriveService : IGoogleDriveService
                 bool sameMd5 = existingRecord.Md5Checksum != null &&
                                existingRecord.Md5Checksum == file.Md5Checksum;
 
-                bool notModified = existingRecord.UploadedAt > file.ModifiedTime;
+                bool notModified = file.ModifiedTime <= existingRecord.UploadedAt.ToUniversalTime();
 
                 if (sameMd5 || notModified)
                     continue;
@@ -336,7 +336,8 @@ public class GoogleDriveService : IGoogleDriveService
             driveFiles.Add(new GoogleDriveUploadedFile
             {
                 File = new FormFile(stream, 0, stream.Length, finalName, finalName),
-                Md5Checksum = file.Md5Checksum
+                Md5Checksum = file.Md5Checksum,
+                ModifiedTime = file.ModifiedTime
             });
         }
 

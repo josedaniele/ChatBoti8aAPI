@@ -53,32 +53,19 @@ public class QueryService : IQueryService
         {
             var snippet = p.Payload.TryGetValue("textSnippet", out var s) ? s.StringValue : string.Empty;
             var sectionTitle = p.Payload.TryGetValue("section", out var t) ? t.StringValue : "General";
-            var fileName = p.Payload.TryGetValue("fileName", out var f) ? f.StringValue : string.Empty;
             var hasPhoneInPayload = p.Payload.TryGetValue("phoneNumber", out var phoneValue);
             
             var phoneInPayload = hasPhoneInPayload ? phoneValue.StringValue : null;
-            string? phoneInFile = null;
-
-            if (!string.IsNullOrEmpty(fileName))
-            {
-                var underscoreIndex = fileName.IndexOf('_');
-                if (underscoreIndex > 0)
-                {
-                    var prefix = fileName.Substring(0, underscoreIndex);
-                    if (prefix.All(char.IsDigit))
-                        phoneInFile = prefix;
-                }
-            }
 
             if (user.HasGlobalAccess)
             {
                 userContext.Add($"Sección: {sectionTitle}\n{snippet}");
             }
-            else if (phoneInPayload == user.PhoneNumber || phoneInFile == user.PhoneNumber)
+            else if (phoneInPayload == user.PhoneNumber)
             {
                 userContext.Add($"Sección: {sectionTitle}\n{snippet}");
             }
-            else if (string.IsNullOrEmpty(phoneInPayload) && string.IsNullOrEmpty(phoneInFile))
+            else if (string.IsNullOrEmpty(phoneInPayload))
             {
                 generalContext.Add($"Sección: {sectionTitle}\n{snippet}");
             }
