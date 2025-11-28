@@ -4,9 +4,11 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      ExternalApis__TgiApiBaseUrl: "http://tgi-api:8080"
     depends_on:
       - db
       - qdrant
+      - tgi-api
     secrets:
       - secret_for_key
       - db_password
@@ -17,6 +19,7 @@ services:
       - openai_gpt_deployment
       - twilio_account_sid
       - twilio_auth_token
+      - twilio_from_number
       - qdrant_api_key
       - qdrant_url
       - google_client_id
@@ -25,7 +28,11 @@ services:
       - sendgrid_api_key 
     ports:
       - "8080:8080" 
-
+  tgi-api:
+    image: tgi_playwright_api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
   db:
     image: mysql:8.0
     restart: unless-stopped
@@ -81,6 +88,9 @@ secrets:
   twilio_auth_token:
     external: true
     name: TWILIO_AUTH_TOKEN
+  twilio_from_number:
+    external: true
+    name: TWILIO_FROM_NUMBER
   qdrant_api_key:
     external: true
     name: QDRANT_API_KEY
