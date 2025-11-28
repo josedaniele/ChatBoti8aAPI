@@ -17,7 +17,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-string GetSecret(string envVar, string secretFile)
+string? GetSecret(string envVar, string secretFile)
 {
     string? value = Environment.GetEnvironmentVariable(envVar);
     if (!string.IsNullOrEmpty(value)) return value;
@@ -37,6 +37,9 @@ builder.Configuration["Twilio:AuthToken"] =
 builder.Configuration["Twilio:AccountSid"] =
     GetSecret("TWILIO_ACCOUNT_SID", "/run/secrets/twilio_account_sid")
     ?? builder.Configuration["Twilio:AccountSid"];
+builder.Configuration["Twilio:FromNumber"] =
+    GetSecret("TWILIO_FROM_NUMBER", "/run/secrets/twilio_from_number")
+    ?? builder.Configuration["Twilio:FromNumber"];
 
 // MySQL
 builder.Configuration["ConnectionStrings:ChatBoti8aConnectionString"] =
@@ -199,6 +202,7 @@ builder.Services.AddSingleton<IQdrantService, QdrantService>();
 builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IQueryService, QueryService>();
 builder.Services.AddSingleton<IPasswordService, PasswordService>();
+builder.Services.AddSingleton<IGoogleCloudStorageService, GoogleCloudStorageService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<ISuperAdminService, SuperAdminService>();
@@ -207,9 +211,12 @@ builder.Services.AddScoped<IEnterpriseService, EnterpriseService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IFileRecordService, FileRecordService>();
 builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
-builder.Services.AddHostedService<GoogleDriveSyncService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
-
+builder.Services.AddScoped<IPropertyService, PropertyService>();
+builder.Services.AddScoped<IWhatsAppService, WhatsAppService>();
+builder.Services.AddHttpClient<ITgiApiService, TgiApiService>();
+builder.Services.AddHostedService<GoogleDriveSyncService>();
+builder.Services.AddHostedService<TgiMonthlyService>();
 
 var app = builder.Build();
 
