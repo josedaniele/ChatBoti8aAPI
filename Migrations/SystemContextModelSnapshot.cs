@@ -149,6 +149,37 @@ namespace ChatBoti8aAPI.Migrations
                     b.ToTable("GoogleUserTokens");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.Property", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("EnterpriseId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("TgiAccountNumber")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TgiManagementCode")
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid?>("WspUserId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnterpriseId");
+
+                    b.HasIndex("WspUserId");
+
+                    b.ToTable("Properties");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.User", b =>
                 {
                     b.Property<string>("Email")
@@ -287,6 +318,24 @@ namespace ChatBoti8aAPI.Migrations
                     b.Navigation("Enterprise");
                 });
 
+            modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.Property", b =>
+                {
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
+                        .WithMany("Properties")
+                        .HasForeignKey("EnterpriseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ChatBoti8aAPI.Data.Entities.WspUser", "WspUser")
+                        .WithMany("Properties")
+                        .HasForeignKey("WspUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Enterprise");
+
+                    b.Navigation("WspUser");
+                });
+
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.WspUser", b =>
                 {
                     b.HasOne("ChatBoti8aAPI.Data.Entities.Enterprise", "Enterprise")
@@ -319,12 +368,16 @@ namespace ChatBoti8aAPI.Migrations
 
                     b.Navigation("GoogleUserToken");
 
+                    b.Navigation("Properties");
+
                     b.Navigation("WspUsers");
                 });
 
             modelBuilder.Entity("ChatBoti8aAPI.Data.Entities.WspUser", b =>
                 {
                     b.Navigation("FileRecords");
+
+                    b.Navigation("Properties");
                 });
 #pragma warning restore 612, 618
         }

@@ -14,6 +14,7 @@ namespace ChatBoti8aAPI.DBContext
         public DbSet<FileRecord> FileRecords { get; set; }
         public DbSet<GoogleUserToken> GoogleUserTokens { get; set; }
         public DbSet<GoogleDriveFolder> GoogleDriveFolders { get; set; }
+        public DbSet<Property> Properties { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasDiscriminator(u => u.UserType);
@@ -50,6 +51,17 @@ namespace ChatBoti8aAPI.DBContext
                 .HasForeignKey(f => f.PhoneNumber)
                 .HasPrincipalKey(u => u.PhoneNumber)
                 .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Property>()
+                .HasOne(p => p.WspUser)
+                .WithMany(u => u.Properties)
+                .HasForeignKey(p => p.WspUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+            modelBuilder.Entity<Property>()
+                .HasOne(p => p.Enterprise)
+                .WithMany(e => e.Properties)
+                .HasForeignKey(p => p.EnterpriseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             // Unique constraints
             modelBuilder.Entity<Enterprise>()
                 .HasIndex(e => e.TaxIdentifier)
