@@ -1,38 +1,22 @@
 ﻿START TRANSACTION;
-ALTER TABLE `FileRecords` ADD `PhoneNumber` longtext CHARACTER SET utf8mb4 NULL;
+CREATE TABLE `Properties` (
+    `Id` char(36) COLLATE ascii_general_ci NOT NULL,
+    `Address` longtext CHARACTER SET utf8mb4 NOT NULL,
+    `TgiAccountNumber` longtext CHARACTER SET utf8mb4 NULL,
+    `TgiManagementCode` longtext CHARACTER SET utf8mb4 NULL,
+    `WspUserId` char(36) COLLATE ascii_general_ci NULL,
+    `EnterpriseId` char(36) COLLATE ascii_general_ci NOT NULL,
+    CONSTRAINT `PK_Properties` PRIMARY KEY (`Id`),
+    CONSTRAINT `FK_Properties_Enterprises_EnterpriseId` FOREIGN KEY (`EnterpriseId`) REFERENCES `Enterprises` (`Id`) ON DELETE CASCADE,
+    CONSTRAINT `FK_Properties_WspUsers_WspUserId` FOREIGN KEY (`WspUserId`) REFERENCES `WspUsers` (`Id`) ON DELETE SET NULL
+) CHARACTER SET=utf8mb4;
 
-ALTER TABLE `FileRecords` ADD `WspUserId` char(36) COLLATE ascii_general_ci NULL;
+CREATE INDEX `IX_Properties_EnterpriseId` ON `Properties` (`EnterpriseId`);
 
-CREATE INDEX `IX_FileRecords_WspUserId` ON `FileRecords` (`WspUserId`);
-
-ALTER TABLE `FileRecords` ADD CONSTRAINT `FK_FileRecords_WspUsers_WspUserId` FOREIGN KEY (`WspUserId`) REFERENCES `WspUsers` (`Id`);
-
-INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
-VALUES ('20251114181531_AddWspUserPhoneNumberToFileRecords', '9.0.9');
-
-ALTER TABLE `FileRecords` DROP FOREIGN KEY `FK_FileRecords_WspUsers_WspUserId`;
-
-ALTER TABLE `FileRecords` DROP INDEX `IX_FileRecords_WspUserId`;
-
-ALTER TABLE `FileRecords` DROP COLUMN `WspUserId`;
-
-ALTER TABLE `FileRecords` MODIFY COLUMN `PhoneNumber` varchar(15) CHARACTER SET utf8mb4 NULL;
-
-ALTER TABLE `WspUsers` ADD CONSTRAINT `AK_WspUsers_PhoneNumber` UNIQUE (`PhoneNumber`);
-
-CREATE INDEX `IX_FileRecords_PhoneNumber` ON `FileRecords` (`PhoneNumber`);
-
-ALTER TABLE `FileRecords` ADD CONSTRAINT `FK_FileRecords_WspUsers_PhoneNumber` FOREIGN KEY (`PhoneNumber`) REFERENCES `WspUsers` (`PhoneNumber`) ON DELETE SET NULL;
+CREATE INDEX `IX_Properties_WspUserId` ON `Properties` (`WspUserId`);
 
 INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
-VALUES ('20251114182416_FixFKWspUserPhoneNumberToFileRecords', '9.0.9');
-
-ALTER TABLE `FileRecords` DROP FOREIGN KEY `FK_FileRecords_WspUsers_PhoneNumber`;
-
-ALTER TABLE `FileRecords` ADD CONSTRAINT `FK_FileRecords_WspUsers_PhoneNumber` FOREIGN KEY (`PhoneNumber`) REFERENCES `WspUsers` (`PhoneNumber`) ON DELETE CASCADE;
-
-INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
-VALUES ('20251117124742_SetFileRecordUserRelationToCascadeDelete', '9.0.9');
+VALUES ('20251125185957_AddPropertyModel', '9.0.9');
 
 COMMIT;
 
