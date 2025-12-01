@@ -83,6 +83,10 @@ builder.Configuration["Google:ClientSecret"] =
 builder.Configuration["Google:RedirectUri"] =
     GetSecret("GOOGLE_REDIRECT_URI", "/run/secrets/google_redirect_uri")
     ?? builder.Configuration["Google:RedirectUri"];
+//Google Cloud Storage
+builder.Configuration["GoogleCloud:CredentialsPath"] =
+    GetSecret("GOOGLE_CLOUD_CREDENTIALS", "/run/secrets/google_cloud_credentials")
+    ?? builder.Configuration["GoogleCloud:CredentialsPath"];
 
 
 // Add services to the container.

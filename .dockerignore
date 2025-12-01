@@ -1,0 +1,26 @@
+﻿# local folders builds
+bin/
+obj/
+
+# User-specific
+*.user
+*.suo
+*.vscode/
+*.vs/
+
+# Files System
+*.log
+*.tmp
+*.temp
+
+# Git
+.git/
+.gitignore
+
+
+Secrets/
+
+# Others
+*.mdf
+*.ldf
+*.db

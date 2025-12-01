@@ -43,6 +43,7 @@ namespace ChatBoti8aAPI.BackgroundServices
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error general en TgiMonthlyService");
+                    await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
                 }
             }
 

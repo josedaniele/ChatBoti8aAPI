@@ -8,7 +8,6 @@ services:
     depends_on:
       - db
       - qdrant
-      - tgi-api
     secrets:
       - secret_for_key
       - db_password
@@ -25,14 +24,19 @@ services:
       - google_client_id
       - google_redirect_uri
       - google_client_secret
-      - sendgrid_api_key 
+      - sendgrid_api_key
+      - google_cloud_credentials
     ports:
       - "8080:8080" 
   tgi-api:
+    build:
+      context: ./tgi-scraper-api-i8a
     image: tgi_playwright_api
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+    ports:
+      - "8085:8080"
   db:
     image: mysql:8.0
     restart: unless-stopped
@@ -109,3 +113,6 @@ secrets:
   sendgrid_api_key:
     external: true
     name: SENDGRID_API_KEY
+  google_cloud_credentials:
+    external: true
+    name: GOOGLE_CLOUD_CREDENTIALS
