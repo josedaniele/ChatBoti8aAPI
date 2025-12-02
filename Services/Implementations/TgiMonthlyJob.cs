@@ -110,7 +110,7 @@ namespace ChatBoti8aAPI.BackgroundServices
                         await wspService.SendPdfAsync(prop.WspUserPhoneNumber, pdfResult.PdfBytes);
                         await wspService.SendTextAsync(
                             prop.WspUserPhoneNumber,
-                            "Te acercamos tu factura mensual del TGI. Recordá pagarla antes de su vencimiento.\n" +
+                            "Te enviamos tu factura mensual del TGI. Por favor, abonala antes de la fecha de vencimiento. Si ya realizaste el pago, podés ignorar este mensaje.\n" +
                             "Para facturas vencidas o adeudadas ingresá al SIAT y consultalas personalmente:\n" +
                             "https://siat.rosario.gob.ar/siat/seg/Login.do?method=anonimo&url=/gde/AdministrarLiqDeuda.do%3Fmethod%3DinicializarContr&id=14\n" +
                             "Sus datos de gestión son:\n" + "Cuenta: "+ prop.TgiAccountNumber + "\nCod. gestión personal: " + prop.TgiManagementCode
