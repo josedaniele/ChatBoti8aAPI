@@ -30,13 +30,11 @@ services:
       - "8080:8080" 
   tgi-api:
     build:
-      context: ./tgi-scraper-api-i8a
+      context: ../tgi-scraper-api-i8a
     image: tgi_playwright_api
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-    ports:
-      - "8085:8080"
   db:
     image: mysql:8.0
     restart: unless-stopped
