@@ -93,7 +93,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CustomCorsPolicy", policy =>
     {
-            policy.WithOrigins("https://admin.i8a.com.ar")
+            policy.WithOrigins(
+                    "https://admin.i8a.com.ar",
+                    "https://i8a.com.ar"
+                 )
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
@@ -141,6 +144,15 @@ builder.Services.AddRateLimiter(options =>
             AutoReplenishment = true
         });
     });
+    options.AddPolicy("ContactLimit", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 3,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 
     options.RejectionStatusCode = 429; // Too Many Requests
 });
