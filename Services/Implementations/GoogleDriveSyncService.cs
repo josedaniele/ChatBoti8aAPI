@@ -39,6 +39,11 @@ namespace ChatBoti8aAPI.BackgroundServices
                     {
                         try
                         {
+                            bool isAuthenticated = await googleDriveService.IsAuthenticatedAsync(enterprise.Id);
+                            if (!isAuthenticated)
+                            {
+                                continue;
+                            }
                             _logger.LogInformation("Sincronizando archivos para empresa {EnterpriseId}", enterprise.Id);
                             await googleDriveService.SyncDriveFilesAsync(enterprise.Id);
                         }

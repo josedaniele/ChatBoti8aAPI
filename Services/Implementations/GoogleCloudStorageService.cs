@@ -20,7 +20,11 @@ public class GoogleCloudStorageService: IGoogleCloudStorageService
     if (string.IsNullOrWhiteSpace(_bucketName))
         throw new Exception("GoogleCloud:BucketName no esta configurado.");
 
-    var credential= GoogleCredential.FromJson(credentialsPath);
+    if (!File.Exists(credentialsPath))
+        throw new FileNotFoundException("No se encontraron las credenciales de acceso", credentialsPath);
+
+    using var stream = new FileStream(credentialsPath, FileMode.Open, FileAccess.Read);
+    var credential = GoogleCredential.FromStream(stream);
 
     _storageClient = StorageClient.Create(credential);
     _urlSigner = UrlSigner.FromCredential(credential);

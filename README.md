@@ -97,7 +97,7 @@ En local hacemos la migracion con EF
 		# Seleccionamos la migracion de origen y destino
 		# Migracion origen: Ultima migracion aplicada en produccion
 		# Migracion destino: Ultima migracion creada en local
-		d dotnet ef migrations script <migracion de origen> <migracion de destino> -o migration.sql
+		# dotnet ef migrations script <migracion de origen> <migracion de destino> -o migration.sql
 
 	```
 
