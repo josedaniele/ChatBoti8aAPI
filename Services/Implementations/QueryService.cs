@@ -1,4 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models.WspUser;
 using ChatBoti8aAPI.Services.Interfaces;
 
 public class QueryService : IQueryService

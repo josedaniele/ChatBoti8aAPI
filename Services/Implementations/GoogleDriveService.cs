@@ -120,7 +120,7 @@ public class GoogleDriveService : IGoogleDriveService
             .FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
 
         if (token == null)
-            throw new Exception("No se encontró el token de Google para esta empresa");
+            return null;
 
         var flow = CreateFlow();
         UserCredential credential = new UserCredential(flow, enterpriseId.ToString(), new Google.Apis.Auth.OAuth2.Responses.TokenResponse
@@ -178,14 +178,26 @@ public class GoogleDriveService : IGoogleDriveService
 
     public async Task<bool> IsAuthenticatedAsync(Guid enterpriseId)
     {
-        await GetDriveServiceAsync(enterpriseId);
-        GoogleUserToken? token = await _context.Set<GoogleUserToken>()
+        GoogleUserToken? token = await _context.GoogleUserTokens
             .FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);
 
-        if (token == null) return false;
-        return true;
+        if (token == null)
+            return false;
+
+        try
+        {
+            var drive = await GetDriveServiceAsync(enterpriseId);
+
+            if (drive == null)
+                return false;
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
-    
     public async Task<GoogleUserToken?> GetTokenIfValidAsync(Guid enterpriseId)
     {
         GoogleUserToken? token = await _context.GoogleUserTokens.FirstOrDefaultAsync(t => t.EnterpriseID == enterpriseId);

@@ -1,4 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models.File;
 using ChatBoti8aAPI.Services.Models;
 
 namespace ChatBoti8aAPI.Services.Interfaces

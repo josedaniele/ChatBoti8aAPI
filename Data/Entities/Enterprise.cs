@@ -24,6 +24,7 @@ namespace ChatBoti8aAPI.Data.Entities
         public ICollection<Admin> Admins { get; set; } = new List<Admin>();
         public ICollection<WspUser> WspUsers { get; set; } = new List<WspUser>();
         public ICollection<FileRecord> Files { get; set; } = new List<FileRecord>();
+        public ICollection<Property> Properties { get; set; } = new List<Property>();
         public GoogleUserToken? GoogleUserToken { get; set; }
         public GoogleDriveFolder? GoogleDriveFolder { get; set; }
     }

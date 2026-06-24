@@ -1,4 +1,5 @@
-﻿using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models.User;
+using ChatBoti8aAPI.Data.Models.UserDto;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

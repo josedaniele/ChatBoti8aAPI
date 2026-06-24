@@ -1,4 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models.File;
 using ChatBoti8aAPI.DBContext;
 using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Services.Models;

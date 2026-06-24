@@ -60,3 +60,5 @@ nunit-*.xml
 ChatBoti8aAPI.http
 
 .env
+
+Secrets/*

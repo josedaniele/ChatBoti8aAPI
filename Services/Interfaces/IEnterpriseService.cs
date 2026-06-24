@@ -1,5 +1,5 @@
 ﻿using ChatBoti8aAPI.Data.Entities;
-using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.Data.Models.Enterprise;
 using System.Runtime.CompilerServices;
 
 namespace ChatBoti8aAPI.Services.Interfaces

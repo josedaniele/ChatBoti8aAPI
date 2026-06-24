@@ -1,7 +1,7 @@
 ﻿using ChatBoti8aAPI.Validations;
 using System.ComponentModel.DataAnnotations;
 
-namespace ChatBoti8aAPI.Data.Models
+namespace ChatBoti8aAPI.Data.Models.File
 {
     public class FileUploadDto
     {

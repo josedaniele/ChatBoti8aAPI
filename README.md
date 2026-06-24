@@ -17,6 +17,7 @@ sudo docker swarm init
 echo "******************" | sudo docker secret create SECRET_FOR_KEY -
 echo "******************" | sudo docker secret create TWILIO_AUTH_TOKEN -
 echo "******************" | sudo docker secret create TWILIO_ACCOUNT_SID -
+echo "******************" | sudo docker secret create TWILIO_FROM_NUMBER -
 echo "server=db;port=3306;database=chatboti8a;user=root;password=*******************" | sudo docker secret create CHATBOT_CONNECTION_STRING -
 echo "******************" | sudo docker secret create OPENAI_ENDPOINT -
 echo "******************" | sudo docker secret create OPENAI_KEY -
@@ -27,6 +28,7 @@ echo "**************************"       | sudo docker secret create GOOGLE_REDIR
 echo "**************************"       | sudo docker secret create GOOGLE_CLIENT_SECRET -
 echo "**************************"       | sudo docker secret create GOOGLE_CLIENT_ID -
 echo "**************************"       | sudo docker secret create SENDGRID_API_KEY -
+sudo docker secret create google_credentials /home/usuario/i8asolutions-4c5943703d31.json
 ```
 
 Eliminar un secret:
@@ -95,7 +97,7 @@ En local hacemos la migracion con EF
 		# Seleccionamos la migracion de origen y destino
 		# Migracion origen: Ultima migracion aplicada en produccion
 		# Migracion destino: Ultima migracion creada en local
-		d dotnet ef migrations script <migracion de origen> <migracion de destino> -o migration.sql
+		# dotnet ef migrations script <migracion de origen> <migracion de destino> -o migration.sql
 
 	```
 
