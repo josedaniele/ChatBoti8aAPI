@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ChatBoti8aAPI.Data.Models
+namespace ChatBoti8aAPI.Data.Models.Property
 {
     public class PropertyDto
     {

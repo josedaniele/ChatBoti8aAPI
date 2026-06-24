@@ -15,6 +15,8 @@ namespace ChatBoti8aAPI.DBContext
         public DbSet<GoogleUserToken> GoogleUserTokens { get; set; }
         public DbSet<GoogleDriveFolder> GoogleDriveFolders { get; set; }
         public DbSet<Property> Properties { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<NotificationRecipient> NotificationRecipients { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>().HasDiscriminator(u => u.UserType);
@@ -61,6 +63,16 @@ namespace ChatBoti8aAPI.DBContext
                 .WithMany(e => e.Properties)
                 .HasForeignKey(p => p.EnterpriseId)
                 .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Notification>()
+                .HasMany(n => n.Recipients)
+                .WithOne(r => r.Notification)
+                .HasForeignKey(r => r.NotificationId)
+                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<NotificationRecipient>()
+                .HasOne(r => r.WspUser)
+                .WithMany()
+                .HasForeignKey(r => r.WspUserId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Unique constraints
             modelBuilder.Entity<Enterprise>()
@@ -72,7 +84,15 @@ namespace ChatBoti8aAPI.DBContext
             modelBuilder.Entity<FileRecord>()
                 .HasIndex(f => new { f.FileName, f.EnterpriseId })
                 .IsUnique();
+            modelBuilder.Entity<Notification>()
+                .Property(n => n.DayOfMonth)
+                .IsRequired();
 
+            modelBuilder.Entity<Notification>()
+                .HasCheckConstraint(
+                    "CK_Notification_DayOfMonth",
+                    "[DayOfMonth] >= 1 AND [DayOfMonth] <= 28"
+                );
         }
 
     }

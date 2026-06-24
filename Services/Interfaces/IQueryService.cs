@@ -1,4 +1,4 @@
-﻿using ChatBoti8aAPI.Data.Models;
+﻿using ChatBoti8aAPI.Data.Models.WspUser;
 
 namespace ChatBoti8aAPI.Services.Interfaces
 {

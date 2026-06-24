@@ -1,4 +1,4 @@
-﻿namespace ChatBoti8aAPI.Data.Models
+﻿namespace ChatBoti8aAPI.Data.Models.File
 {
     public class FileRecordDto
     {

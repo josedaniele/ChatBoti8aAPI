@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using ChatBoti8aAPI.Data.Entities;
 using System.ComponentModel.DataAnnotations;
 using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.Data.Models.User;
 
 namespace ChatBoti8aAPI.Controllers
 {

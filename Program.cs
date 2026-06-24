@@ -221,6 +221,7 @@ builder.Services.AddScoped<IWhatsAppService, WhatsAppService>();
 builder.Services.AddHttpClient<ITgiApiService, TgiApiService>();
 builder.Services.AddHostedService<GoogleDriveSyncService>();
 builder.Services.AddHostedService<TgiMonthlyService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 var app = builder.Build();
 

@@ -1,6 +1,6 @@
 ﻿using ChatBoti8aAPI.Data.Entities;
 
-namespace ChatBoti8aAPI.Data.Models
+namespace ChatBoti8aAPI.Data.Models.Property
 {
     public class PropertyPublicDto:PropertyDto
     {

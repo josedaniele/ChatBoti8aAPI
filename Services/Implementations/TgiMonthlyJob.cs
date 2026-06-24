@@ -1,7 +1,7 @@
 ﻿using ChatBoti8aAPI.Services.Interfaces;
 using ChatBoti8aAPI.Data.Entities;
-using ChatBoti8aAPI.Data.Models;
 using ChatBoti8aAPI.Data.Models.TgiDto;
+using ChatBoti8aAPI.Data.Models.Property;
 
 namespace ChatBoti8aAPI.BackgroundServices
 {

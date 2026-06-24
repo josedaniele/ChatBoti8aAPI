@@ -1,4 +1,4 @@
-﻿namespace ChatBoti8aAPI.Data.Models
+﻿namespace ChatBoti8aAPI.Data.Models.User
 {
     public class UserPublicDto
     {

@@ -1,4 +1,5 @@
 ﻿using ChatBoti8aAPI.Data.Models;
+using ChatBoti8aAPI.Data.Models.User;
 using ChatBoti8aAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
